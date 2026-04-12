@@ -2,45 +2,45 @@
   "version": "s09",
   "decisions": [
     {
-      "id": "teammate-vs-subagent",
-      "title": "Persistent Teammates vs One-Shot Subagents",
-      "description": "In s04, subagents are ephemeral: spawn, do one task, return result, die. Their knowledge dies with them. In s09, teammates are persistent threads with identity (name, role) and config files. A teammate can complete task A, then be assigned task B, carrying forward everything it learned. Persistent teammates accumulate project knowledge, understand established patterns, and don't need to re-read the same files for every task.",
-      "alternatives": "One-shot subagents (s04 style) are simpler and provide perfect context isolation -- no risk of one task's context polluting another. But the re-learning cost is high: every new task starts from zero. A middle ground (subagents with shared memory/knowledge base) was considered but adds complexity without the full benefit of persistent identity and state.",
+      "id": "memory-selective",
+      "title": "Memory Stores Only Cross-Session Durable Facts",
+      "description": "Not everything is worth remembering. The memory system only stores information that (1) still matters across sessions and (2) cannot be cheaply re-derived from the current workspace. User preferences, repeated feedback, non-obvious project constraints, and external references fit that bar. File structure, temporary task state, and raw tool output do not.",
+      "alternatives": "Saving everything feels safer at first, but it quickly turns the memory store into a stale junk pile. A selective boundary forces the system to preserve only facts that are genuinely worth carrying forward.",
       "zh": {
-        "title": "持久化队友 vs 一次性 Subagent",
-        "description": "在 s04 中，Subagent 是临时的：创建、执行一个任务、返回结果、销毁。它们的知识随之消亡。在 s09 中，队友是具有身份（名称、角色）和配置文件的持久化线程。队友可以完成任务 A，然后被分配任务 B，并携带之前学到的所有知识。持久化队友积累项目知识，理解已建立的模式，不需要为每个任务重新阅读相同的文件。"
+        "title": "Memory 只存跨会话仍然成立的事实",
+        "description": "不是所有信息都值得记住。memory 只该存两类同时满足的信息：它在下次开新会话时仍然重要，而且不能从当前工作区轻易重新推出来。用户偏好、反复纠正过的点、代码表面看不出的项目约束、外部资源路标都符合这个标准；目录结构、临时任务进度和原始工具输出都不符合。"
       },
       "ja": {
-        "title": "永続的なチームメイト vs 使い捨てサブエージェント",
-        "description": "s04 ではサブエージェントは一時的です：生成、1つのタスクを実行、結果を返却、消滅。その知識も一緒に消えます。s09 ではチームメイトはアイデンティティ（名前、役割）と設定ファイルを持つ永続的なスレッドです。チームメイトはタスク A を完了した後、学んだ全てを引き継いでタスク B に割り当てられます。永続的なチームメイトはプロジェクトの知識を蓄積し、確立されたパターンを理解し、タスクごとに同じファイルを再読する必要がありません。"
+        "title": "Memory はセッションをまたいで有効な事実だけを保存する",
+        "description": "すべてを記憶するわけではありません。memory が保存すべきなのは、次のセッションでも重要であり、現在のワークスペースから安く再導出できない情報だけです。"
       }
     },
     {
-      "id": "file-based-team-config",
-      "title": "Team Config Persisted to .teams/{name}/config.json",
-      "description": "Team structure (member names, roles, agent IDs) is stored in a JSON config file, not in any agent's memory. Any agent can discover its teammates by reading the config file -- no need for a discovery service or shared memory. If an agent crashes and restarts, it reads the config to find out who else is on the team. This is consistent with the s07 philosophy: the filesystem is the coordination layer.",
-      "alternatives": "In-memory team registries are faster but don't survive process restarts and require a central process to maintain. Service discovery (like DNS or a discovery server) is more robust at scale but overkill for a local multi-agent system. File-based config is the simplest approach that works across independent processes.",
+      "id": "memory-prompt-injection",
+      "title": "Saved Memory Re-enters the System Prompt at Session Start and on Later Turns",
+      "description": "The harness loads existing memories at session start, but it also rebuilds the system prompt on every loop iteration. That means previously saved memories are present from the first turn, and a newly written memory can also appear in the very next model call inside the same session. Memory is useful because it is fed back into inference, not just because it exists on disk.",
+      "alternatives": "Loading memory only once at boot would miss updates created during the same session. Lazy-loading memory only when the model asks for it is possible, but it makes the model guess when durable context might exist.",
       "zh": {
-        "title": "团队配置持久化到 .teams/{name}/config.json",
-        "description": "团队结构（成员名称、角色、agent ID）存储在 JSON 配置文件中，而非任何 agent 的内存中。任何 agent 都可以通过读取配置文件发现队友——无需发现服务或共享内存。如果 agent 崩溃并重启，它读取配置即可知道团队中还有谁。这与 s07 的理念一致：文件系统就是协调层。配置文件人类可读，便于手动添加或移除团队成员、调试团队配置问题。"
+        "title": "Memory 会在 session 开始时装入，并在后续每轮 prompt 重建时继续带上",
+        "description": "当前 harness 会在 session 启动时读入已有 memory，但它还会在每轮循环里重新构建 system prompt。结果就是：旧 memory 从第一轮开始就在，新写入的一条 memory 也能在同一会话的下一次模型调用里立刻出现。memory 有价值，不只是因为它写进了磁盘，更因为它真的会重新进入推理输入。"
       },
       "ja": {
-        "title": "チーム設定を .teams/{name}/config.json に永続化",
-        "description": "チーム構成（メンバー名、役割、エージェント ID）はエージェントのメモリではなく JSON 設定ファイルに保存されます。どのエージェントも設定ファイルを読むことでチームメイトを発見できます――ディスカバリーサービスや共有メモリは不要です。エージェントがクラッシュして再起動した場合、設定を読んで他のチームメンバーを把握します。これは s07 の思想と一貫しています：ファイルシステムが連携レイヤーです。"
+        "title": "Memory はセッション開始時と各ターンの再構築時に戻る",
+        "description": "この harness は session 開始時に既存 memory を読み込みますが、それだけではありません。各ループで system prompt を再構築するため、新しく保存した memory も同じ session の次のモデル呼び出しで反映されます。"
       }
     },
     {
-      "id": "tool-filtering-by-role",
-      "title": "Teammates Get Subset of Tools, Lead Gets All",
-      "description": "The team lead receives ALL_TOOLS (including spawn, send, read_inbox, etc.) while teammates receive TEAMMATE_TOOLS (a reduced set focused on task execution). This enforces a clear separation of concerns: teammates focus on doing work (coding, testing, researching), while the lead focuses on coordination (creating tasks, assigning work, managing communication). Giving teammates coordination tools would let them create their own sub-teams or reassign tasks, undermining the lead's ability to maintain a coherent plan.",
-      "alternatives": "Giving all agents identical tools is simpler and more egalitarian, but in practice leads to coordination chaos -- multiple agents trying to manage each other, creating conflicting task assignments. Static role-based filtering is predictable and easy to reason about.",
+      "id": "save-memory-tool",
+      "title": "`save_memory` Is a Normal Tool Call That Writes One File Plus the Index",
+      "description": "The teaching version keeps memory writes explicit. The model calls `save_memory` with a name, description, type, and content; the harness writes one Markdown file under `.memory/` and then rebuilds `MEMORY.md`. There is no hidden background extractor required to make memory work. The write path is visible, inspectable, and easy to copy into your own harness.",
+      "alternatives": "A separate post-task extraction pipeline could work, but it hides the mechanics and makes the chapter harder to trace. Exposing memory writes as a normal tool keeps the persistence path concrete and easy to teach.",
       "zh": {
-        "title": "队友获得工具子集，组长获得全部工具",
-        "description": "团队组长获得 ALL_TOOLS（包括 spawn、send、read_inbox 等），而队友获得 TEAMMATE_TOOLS（专注于任务执行的精简工具集）。这强制了清晰的职责分离：队友专注于做事（编码、测试、研究），组长专注于协调（创建任务、分配工作、管理沟通）。给队友协调工具会让他们创建自己的子团队或重新分配任务，破坏组长维持连贯计划的能力。"
+        "title": "`save_memory` 就是一条普通工具调用：写单文件，再重建索引",
+        "description": "这个教学版本把 memory 写入做得很显式：模型直接调用 `save_memory`，传入 `name`、`description`、`type`、`content`；harness 把它写成 `.memory/` 下的一条 Markdown 文件，然后顺手重建 `MEMORY.md`。这里不需要额外的隐藏后台提取流程，整条持久化路径都是可见、可检查的。"
       },
       "ja": {
-        "title": "チームメイトはツールのサブセット、リーダーは全ツール",
-        "description": "チームリーダーは ALL_TOOLS（spawn、send、read_inbox など含む）を受け取り、チームメイトは TEAMMATE_TOOLS（タスク実行に特化した縮小セット）を受け取ります。これにより明確な関心の分離が強制されます：チームメイトは作業（コーディング、テスト、調査）に集中し、リーダーは調整（タスク作成、作業割り当て、コミュニケーション管理）に集中します。"
+        "title": "`save_memory` は普通のツール呼び出しで書き込む",
+        "description": "教材版では memory の書き込みを明示的に見せます。モデルが `save_memory` を呼び、`name`・`description`・`type`・`content` を渡すと、harness は `.memory/` に1件の Markdown を書き、続けて `MEMORY.md` を再構築します。"
       }
     }
   ]

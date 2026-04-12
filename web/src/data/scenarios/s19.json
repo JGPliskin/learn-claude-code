@@ -1,0 +1,49 @@
+{
+  "version": "s19",
+  "title": "MCP & Plugin",
+  "description": "Connect external capabilities through the same tool router using MCP",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Use the external Postgres capability to inspect the users table",
+      "annotation": "The user wants the agent to use a capability that does not live in the native Python handler set"
+    },
+    {
+      "type": "system_event",
+      "content": "startup -> PluginLoader.scan() finds .claude-plugin/plugin.json -> MCPClient('db_tools__postgres', command, args).connect() -> list_tools()",
+      "annotation": "In the teaching harness, plugin discovery happens at startup rather than through a runtime install command"
+    },
+    {
+      "type": "system_event",
+      "content": "tool pool += { name: 'mcp__db_tools__postgres__query', description: 'Run a SQL query', input_schema: {...} }",
+      "annotation": "External tools are normalized with an MCP prefix so they can sit beside native tools in one flat pool"
+    },
+    {
+      "type": "tool_call",
+      "content": "mcp__db_tools__postgres__query(sql: \"SELECT id, email FROM users LIMIT 1\")",
+      "toolName": "mcp__db_tools__postgres__query",
+      "annotation": "The model calls the external capability exactly the same way it would call a native tool"
+    },
+    {
+      "type": "system_event",
+      "content": "permission_gate.check('mcp__db_tools__postgres__query', {...}) -> { behavior: 'allow', intent: { source: 'mcp', server: 'db_tools__postgres', tool: 'query', risk: 'read' } }",
+      "annotation": "External capabilities still pass through the same control gate before execution"
+    },
+    {
+      "type": "system_event",
+      "content": "handle_tool_call() -> mcp_router.call() -> MCPClient.call_tool('query', { sql: 'SELECT id, email FROM users LIMIT 1' }) -> stdio JSON request/response",
+      "annotation": "After the dispatch decision, the router forwards the call to the right external server connection"
+    },
+    {
+      "type": "tool_result",
+      "content": "{\n  \"source\": \"mcp\",\n  \"server\": \"db_tools__postgres\",\n  \"tool\": \"query\",\n  \"risk\": \"read\",\n  \"status\": \"ok\",\n  \"preview\": \"[{\\\"id\\\":1,\\\"email\\\":\\\"alice@example.com\\\"}]\"\n}",
+      "toolName": "mcp__db_tools__postgres__query",
+      "annotation": "The result is normalized back into the same `tool_result` surface used by native capabilities"
+    },
+    {
+      "type": "assistant_text",
+      "content": "I queried the Postgres MCP server through the shared tool router. The external capability came back through the same permission and tool_result path as a native tool.",
+      "annotation": "This chapter's point is unified routing: external capabilities join the same control plane instead of forming a separate tool world"
+    }
+  ]
+}

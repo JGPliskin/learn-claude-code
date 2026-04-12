@@ -1,51 +1,45 @@
 {
   "version": "s12",
-  "title": "Worktree + Task Isolation",
-  "description": "Use a shared task board with optional worktree lanes for clean parallel execution",
+  "title": "Task System",
+  "description": "Turn a session checklist into durable task records with dependency edges and explicit unlocks",
   "steps": [
     {
       "type": "user_message",
-      "content": "Implement auth refactor and login UI updates in parallel",
-      "annotation": "Two active tasks in one workspace would collide"
+      "content": "Break the payment refactor into tasks that can keep moving across turns",
+      "annotation": "The goal is no longer a one-shot todo list, but a durable work graph"
     },
     {
       "type": "tool_call",
-      "content": "task_create(subject: \"Auth refactor\")\ntask_create(subject: \"Login UI polish\")",
+      "content": "task_create(subject: \"Parse config\")\ntask_create(subject: \"Validate config\")\ntask_create(subject: \"Run tests\")",
       "toolName": "task_manager",
-      "annotation": "Shared board remains the coordination source of truth"
+      "annotation": "Each unit of work becomes its own persistent task record on the board"
     },
     {
       "type": "tool_call",
-      "content": "worktree_create(name: \"auth-refactor\", task_id: 1)\nworktree_create(name: \"ui-login\")\ntask_bind_worktree(task_id: 2, worktree: \"ui-login\")",
-      "toolName": "worktree_manager",
-      "annotation": "Lane allocation and task association are composable; task 2 binds after lane creation"
+      "content": "task_update(task_id: 2, addBlockedBy: [1])\ntask_update(task_id: 3, addBlockedBy: [2])",
+      "toolName": "task_manager",
+      "annotation": "Dependency edges make execution order explicit instead of leaving it in free-form notes"
     },
     {
       "type": "system_event",
-      "content": "worktree.create.before/after emitted\n.tasks/task_1.json -> { status: \"in_progress\", worktree: \"auth-refactor\" }\n.tasks/task_2.json -> { status: \"in_progress\", worktree: \"ui-login\" }\n.worktrees/index.json updated",
-      "annotation": "Control-plane state remains canonical; hook-style consumers can react to lifecycle events without owning canonical state writes"
+      "content": ".tasks/task_1.json -> { status: \"pending\", blockedBy: [] }\n.tasks/task_2.json -> { status: \"pending\", blockedBy: [1] }\n.tasks/task_3.json -> { status: \"pending\", blockedBy: [2] }",
+      "annotation": "The board now knows what is ready, what is blocked, and what must wait"
     },
     {
       "type": "tool_call",
-      "content": "worktree_run(name: \"auth-refactor\", command: \"pytest tests/auth -q\")\nworktree_run(name: \"ui-login\", command: \"npm test -- login\")",
-      "toolName": "worktree_run",
-      "annotation": "In this teaching runtime, commands route by lane-scoped cwd; other runtimes may use session-level directory switches. The invariant is explicit execution context."
-    },
-    {
-      "type": "tool_call",
-      "content": "worktree_keep(name: \"ui-login\")\nworktree_remove(name: \"auth-refactor\", complete_task: true)\nworktree_events(limit: 10)",
-      "toolName": "worktree_manager",
-      "annotation": "Closeout is explicit tool-driven state transition: mix keep/remove decisions and query lifecycle events in one pass"
+      "content": "task_update(task_id: 1, status: \"completed\")\ntask_list()",
+      "toolName": "task_manager",
+      "annotation": "Completing one node should immediately unlock whatever was waiting on it"
     },
     {
       "type": "system_event",
-      "content": "worktree.keep emitted for ui-login\nworktree.remove.before/after emitted for auth-refactor\ntask.completed emitted for #1\n.worktrees/events.jsonl appended",
-      "annotation": "Lifecycle transitions become explicit records while task/worktree files remain source-of-truth"
+      "content": "task_1 -> completed\ntask_2.blockedBy -> []\ntask_3.blockedBy -> [2]",
+      "annotation": "Unlock logic lives on the board: once task 1 finishes, task 2 becomes ready while task 3 still waits"
     },
     {
       "type": "assistant_text",
-      "content": "Task board handles coordination, worktrees handle isolation. Parallel tracks stay clean and auditable.",
-      "annotation": "Coordinate in one board, isolate by lane only where needed, and run optional policy/audit side effects from lifecycle events"
+      "content": "The board is no longer a reminder list. It is durable state the agent can keep reading, updating, and advancing across turns.",
+      "annotation": "The chapter's core idea is persistence plus dependencies, not runtime execution lanes"
     }
   ]
 }

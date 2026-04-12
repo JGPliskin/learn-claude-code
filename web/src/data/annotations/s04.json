@@ -16,17 +16,17 @@
       }
     },
     {
-      "id": "tool-filtering",
-      "title": "Explore Agents Cannot Write Files",
-      "description": "When spawning a subagent with the 'Explore' type, it receives only read-only tools: bash (with restrictions), read_file, and search tools. It cannot call write_file or edit_file. This implements the principle of least privilege: an agent tasked with 'find all usages of function X' doesn't need write access. Removing write tools eliminates the risk of accidental file modification during exploration, and it also narrows the tool space so the model makes better decisions with fewer options.",
-      "alternatives": "Giving all subagents full tool access is simpler to implement but violates least privilege. A permission-request system (subagent asks parent for write access) adds complexity and latency. Static tool filtering by role is the pragmatic middle ground -- simple to implement, effective at preventing accidents.",
+      "id": "summary-only-return",
+      "title": "Only a Short Summary Comes Back to the Parent",
+      "description": "The child may perform many turns of reading files and running tools, but the parent does not receive that full transcript. `run_subagent()` extracts only the final text summary and returns it as one `tool_result`. This keeps the parent context small: the subagent absorbs the exploration noise and the parent keeps only the answer it still needs.",
+      "alternatives": "Returning the child's whole message history would preserve every detail, but it would also bring the context pollution back into the parent. Summary-only return trades detail for a much cleaner parent loop.",
       "zh": {
-        "title": "Explore 代理不能写入文件",
-        "description": "创建 Explore 类型的子代理时，它只获得只读工具：bash（有限制）、read_file 和搜索工具，不能调用 write_file 或 edit_file。这实现了最小权限原则：一个被委派'查找函数 X 所有使用位置'的代理不需要写权限。移除写工具消除了探索过程中误修改文件的风险，同时缩小了工具空间，让模型在更少的选项中做出更好的决策。"
+        "title": "父智能体只接收一段简短摘要",
+        "description": "子智能体内部可能跑很多轮读文件、查找和工具调用，但父智能体不会收到整份转录。`run_subagent()` 只提取最后的文本摘要，并把它作为一条 `tool_result` 回给父智能体。这样探索噪声被留在子上下文里，父上下文只保留后续还需要的答案。"
       },
       "ja": {
-        "title": "Explore エージェントはファイルを書き込めない",
-        "description": "Explore タイプのサブエージェントを生成すると、読み取り専用ツールのみが提供されます：bash（制限付き）、read_file、検索ツール。write_file や edit_file は使えません。これは最小権限の原則の実装です：「関数 X の全使用箇所を見つける」タスクに書き込み権限は不要です。書き込みツールを除外することで探索中の誤ったファイル変更リスクを排除し、ツール空間を狭めてモデルがより良い判断を下せるようにします。"
+        "title": "親に戻るのは短い要約だけ",
+        "description": "子エージェントは内部で何ターンもファイル読取やツール実行を行えますが、親はその全 transcript を受け取りません。`run_subagent()` は最後の text summary だけを抽出し、1つの `tool_result` として返します。これにより探索ノイズは子コンテキストに留まり、親には本当に必要な答えだけが残ります。"
       }
     },
     {
@@ -36,7 +36,7 @@
       "alternatives": "Allowing recursive delegation (bounded by depth) would handle deeply nested tasks but adds complexity and the risk of runaway token consumption. In practice, single-level delegation covers most real-world coding tasks. Multi-level delegation is addressed in later versions (v6+) through persistent team structures instead of recursive spawning.",
       "zh": {
         "title": "子代理不能再创建子代理",
-        "description": "Task 工具不包含在子代理的工具集中。子代理必须直接完成工作，不能继续委派。这防止了无限委派循环：没有这个约束，一个代理可能创建子代理，子代理又创建子代理，每一层都用略微不同的措辞重新委派同一任务，消耗 token 却毫无进展。一层委派足以处理绝大多数场景。如果任务对单个子代理来说太复杂，应该由父代理重新分解。"
+        "description": "Task 工具不包含在子代理的工具集中。子代理必须直接完成工作，不能继续委派。这样可以防止无限委派循环：没有这个约束，一个代理可能创建子代理，子代理又创建子代理，每一层都用略微不同的措辞重新委派同一任务，消耗 token 却毫无进展。一层委派足以处理绝大多数场景。如果任务对单个子代理来说太复杂，应该由父代理重新分解。"
       },
       "ja": {
         "title": "サブエージェントは自身のサブエージェントを生成できない",

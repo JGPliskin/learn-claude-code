@@ -1,0 +1,53 @@
+{
+  "version": "s13",
+  "decisions": [
+    {
+      "id": "runtime-task-separate-from-goal",
+      "title": "Runtime Task Should Be Separate from Work Graph Goal",
+      "description": "A work graph task describes durable goals and dependencies. A runtime task describes one live execution attempt: status, timestamps, output location. Keeping them separate prevents confusing 'what we want' with 'what is currently running'.",
+      "alternatives": "Merging both into one record reduces file count, but blurs whether the system is reasoning about long-term work intent or a specific execution slot.",
+      "zh": {
+        "title": "运行时任务必须与任务目标分离",
+        "description": "工作图任务描述长期目标和依赖关系。运行时任务描述一次具体执行尝试：状态、时间戳、输出位置。分开两者才能避免混淆“我们要什么”和“当前正在跑什么”。",
+        "alternatives": "把两者合并到一条记录里看似省事，但会让系统难以区分是在描述长期工作意图，还是某次具体执行槽位。"
+      },
+      "ja": {
+        "title": "runtime task は work graph goal と分けて持つべきだ",
+        "description": "work graph task は長期的な goal と dependency を表します。runtime task は 1 回の実行試行を表し、status・timestamp・output location を持ちます。分けておくことで、「何をしたいのか」と「今なにが走っているのか」が混ざりません。",
+        "alternatives": "両者を 1 レコードにまとめるとファイル数は減りますが、system が長期的な work intent を扱っているのか、特定の execution slot を扱っているのかが曖昧になります。"
+      }
+    },
+    {
+      "id": "notification-queue-bridge",
+      "title": "Notification Queue Bridges Background to Main Loop",
+      "description": "Background threads should not directly mutate the main loop's message history. Instead, they enqueue lightweight notifications. The main loop drains this queue before each model call, injecting results at a clean boundary.",
+      "alternatives": "Directly appending to messages from background threads is possible but creates race conditions and makes the loop harder to reason about.",
+      "zh": {
+        "title": "通知队列是后台与主循环的桥梁",
+        "description": "后台线程不应直接修改主循环的消息历史。它们应该只把轻量级通知入队。主循环在每次调用模型前排空队列，在干净边界处注入结果。",
+        "alternatives": "让后台线程直接追加消息虽然可行，但会产生竞态条件，也让主循环更难推理。"
+      },
+      "ja": {
+        "title": "notification queue は background と main loop をつなぐ橋になる",
+        "description": "background thread は main loop の message history を直接変更すべきではありません。代わりに軽い notification を enqueue します。main loop は各 model call の前に queue を drain し、きれいな境界で結果を注入します。",
+        "alternatives": "background thread から直接 messages に append することもできますが、race condition が生じ、loop の見通しが悪くなります。"
+      }
+    },
+    {
+      "id": "preview-not-full-log",
+      "title": "Notifications Carry Preview, Full Output Stays on Disk",
+      "description": "Large command output should be written to files, while notifications only carry compact previews. This preserves the return path into the main loop without flooding the context window.",
+      "alternatives": "Injecting full background logs back into prompt space looks convenient, but burns context and conflates 'alerting the loop' with 'storing the artifact'.",
+      "zh": {
+        "title": "通知只带摘要，完整输出留在磁盘",
+        "description": "大输出应该写入文件，通知只带紧凑摘要。这样既保住回到主循环的回流路径，又不会塞满上下文窗口。",
+        "alternatives": "把完整后台日志塞回 prompt 看起来省事，但会快速消耗上下文，还会混淆“提醒主循环”和“保存产物”这两层职责。"
+      },
+      "ja": {
+        "title": "通知は preview だけを持ち、全文ログは disk に残す",
+        "description": "大きな出力は file に書き出し、notification には compact な preview だけを載せます。これなら main loop への戻り道を保ちながら、context window を圧迫しません。",
+        "alternatives": "background log 全文を prompt に戻すのは手軽ですが、context を急速に消費し、「loop への通知」と「artifact の保存」という責務も混ざります。"
+      }
+    }
+  ]
+}

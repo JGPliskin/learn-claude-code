@@ -126,7 +126,7 @@ export default async function BridgeDocPage({
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-zinc-400">
               {locale === "zh"
-                ? "这页适合什么时候回看"
+                ? "什么时候适合回来看这页"
                 : locale === "ja"
                   ? "このページへ戻るべき場面"
                   : "When This Page Helps"}
@@ -141,7 +141,7 @@ export default async function BridgeDocPage({
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-zinc-400">
                 {locale === "zh"
-                  ? "最适合和这些章节一起读"
+                  ? "最适合和这些章节一起看"
                   : locale === "ja"
                     ? "いっしょに読むと効く章"
                     : "Best Read Alongside"}

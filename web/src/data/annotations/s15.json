@@ -1,0 +1,47 @@
+{
+  "version": "s15",
+  "decisions": [
+    {
+      "id": "persistent-teammates",
+      "title": "Teammates Outlive a Single Prompt",
+      "description": "Unlike disposable subagents from s04, teammates keep a durable identity and can go through repeated work/idle cycles. The lead can message them again later instead of respawning a fresh worker for every handoff.",
+      "alternatives": "Disposable subagents (s04) are simpler but have no memory or identity between calls. Persistent teammates enable long-running collaboration.",
+      "zh": {
+        "title": "队友不会随着单次委派一起消失",
+        "description": "不同于 s04 的一次性 subagent，队友保留的是持续身份，并且可以在 working / idle 之间多次切换。lead 之后还可以继续给它发消息，而不是每次交接新工作都重建一个执行者。"
+      },
+      "ja": {
+        "title": "teammate は一度の委譲で消えない",
+        "description": "s04 の使い捨て subagent と違い、teammate は継続する identity を持ち、working と idle を何度も行き来できます。lead は新しい仕事のたびに worker を作り直すのではなく、あとから同じ teammate に再び message を送れます。"
+      }
+    },
+    {
+      "id": "jsonl-inbox",
+      "title": "MessageBus Uses Append-Only JSONL Inboxes",
+      "description": "Each teammate has an append-only JSONL inbox file. To send a message, you append one JSON line to the recipient's file. To receive, you read all accumulated lines and drain the file. JSONL is simple, concurrent-append-safe, and easy to inspect. The append-only property means senders never interfere with each other.",
+      "alternatives": "A database or message queue would be more feature-rich but add infrastructure dependencies. JSONL files are simple, inspectable, and sufficient for a teaching system.",
+      "zh": {
+        "title": "MessageBus 使用只追加的 JSONL 收件箱",
+        "description": "每个队友有一个只追加的 JSONL 收件箱文件。发送消息时，向接收者的文件追加一行 JSON；接收时，读取当前累积的行，再把文件清空。JSONL 简单、可检查，也足够支撑这一章要讲清的 mailbox 边界。"
+      },
+      "ja": {
+        "title": "MessageBus は追記専用の JSONL 受信箱を使う",
+        "description": "各 teammate には追記専用の JSONL inbox file があります。送信時は受信者の file に JSON を 1 行追加し、受信時はたまった行を読んでから file を drain します。JSONL は単純で点検しやすく、この章で mailbox の境界を教えるには十分です。"
+      }
+    },
+    {
+      "id": "team-roster",
+      "title": "TeammateManager Maintains a Shared Team Roster",
+      "description": "TeammateManager tracks every teammate's name, role, and status in `.team/config.json`. This shared roster gives the lead one place to see who exists, who is working, and who has gone idle or shut down.",
+      "alternatives": "Without a roster, the lead has no way to know who is available or what their roles are. A shared roster makes team state observable.",
+      "zh": {
+        "title": "TeammateManager 维护共享团队名册",
+        "description": "TeammateManager 在 `.team/config.json` 里追踪每个队友的姓名、角色和状态。这给了 lead 一个统一入口，用来查看谁存在、谁在 working、谁已经 idle 或 shutdown。"
+      },
+      "ja": {
+        "title": "TeammateManager は共有チーム名簿を維持する",
+        "description": "TeammateManager は `.team/config.json` で各 teammate の名前・role・status を追跡します。これにより lead は、誰が存在し、誰が working / idle / shutdown なのかを 1 か所で確認できます。"
+      }
+    }
+  ]
+}

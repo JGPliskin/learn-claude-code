@@ -2,45 +2,45 @@
   "version": "s10",
   "decisions": [
     {
-      "id": "jsonl-inbox",
-      "title": "JSONL Inbox Files Instead of Shared Memory",
-      "description": "Each teammate has its own inbox file (a JSONL file in the team directory). Sending a message means appending a JSON line to the recipient's inbox file. Reading messages means reading the inbox file and tracking which line was last read. JSONL is append-only by nature, which means concurrent writers don't corrupt each other's data (appends to different file positions). This works across processes without any shared memory, mutex, or IPC mechanism. It's also crash-safe: if the writer crashes mid-append, the worst case is one partial line that the reader can skip.",
-      "alternatives": "Shared memory (Python multiprocessing.Queue) would be faster but doesn't work if agents are separate processes launched independently. A message broker (Redis, RabbitMQ) provides robust pub/sub but adds infrastructure dependencies. Unix domain sockets would work but are harder to debug (no human-readable message log). JSONL files are the simplest approach that provides persistence, cross-process communication, and debuggability.",
+      "id": "prompt-is-pipeline",
+      "title": "System Prompt Is Built as a Section Pipeline",
+      "description": "The prompt is not kept as one hardcoded blob. `SystemPromptBuilder` assembles it from independent sections in a fixed sequence: core instructions, tool listing, skill listing, memory section, CLAUDE.md chain, then dynamic context. This makes it possible to change one source without rewriting the entire prompt.",
+      "alternatives": "One giant string is simpler for a tiny demo, but it quickly becomes opaque once tools, memory, and instruction files all need to contribute. A section pipeline costs a little more structure up front and saves a lot of confusion later.",
       "zh": {
-        "title": "JSONL 收件箱文件而非共享内存",
-        "description": "每个队友都有自己的收件箱文件（团队目录中的 JSONL 文件）。发送消息意味着向接收者的收件箱文件追加一行 JSON。读取消息意味着读取收件箱文件并追踪上次读到的行。JSONL 天然是仅追加的，这意味着并发写入不会破坏彼此的数据（追加到不同的文件位置）。这在无需共享内存、互斥锁或 IPC 机制的情况下跨进程工作。它也是崩溃安全的：如果写入者在追加中途崩溃，最坏情况是一行不完整的数据，读取者可以跳过。"
+        "title": "系统提示词按 section 流水线组装，不是一整块硬编码文本",
+        "description": "这份 prompt 不是一整块写死的大字符串。`SystemPromptBuilder` 会按固定顺序把独立 section 拼起来：core instructions、tool listing、skill listing、memory section、CLAUDE.md chain，最后再接上 dynamic context。这样某一块要变化时，只需要改对应来源，不必整段重写。"
       },
       "ja": {
-        "title": "共有メモリではなく JSONL インボックスファイル",
-        "description": "各チームメイトはチームディレクトリ内に独自のインボックスファイル（JSONL ファイル）を持ちます。メッセージの送信は受信者のインボックスファイルに JSON 行を追記することです。メッセージの読み取りはインボックスファイルを読んで最後に読んだ行を追跡することです。JSONL は本質的に追記専用で、並行ライターが互いのデータを破壊しません（異なるファイル位置への追記）。共有メモリ、ミューテックス、IPC メカニズムなしにプロセス間で動作します。"
+        "title": "システムプロンプトは section のパイプラインで組み立てる",
+        "description": "この prompt は巨大な固定文字列として持つのではなく、`SystemPromptBuilder` が固定順序の section から組み立てます。core、tool listing、skill listing、memory、CLAUDE.md、最後に dynamic context です。"
       }
     },
     {
-      "id": "five-message-types",
-      "title": "Exactly Five Message Types Cover All Coordination Patterns",
-      "description": "The messaging system supports exactly five types: (1) 'message' for point-to-point communication between two agents, (2) 'broadcast' for team-wide announcements, (3) 'shutdown_request' for graceful termination, (4) 'shutdown_response' for acknowledging shutdown, (5) 'plan_approval_response' for the lead to approve or reject a teammate's plan. These five types map to the fundamental coordination patterns: direct communication, broadcast, lifecycle management, and approval workflows.",
-      "alternatives": "A single generic message type with metadata fields would be more flexible but makes it harder to enforce protocol correctness. Many more types (10+) would provide finer-grained semantics but increase the model's decision burden. Five types is the sweet spot where every type has a clear, distinct purpose.",
+      "id": "dynamic-boundary",
+      "title": "A Visible Boundary Separates Stable Content from Dynamic Context",
+      "description": "The builder inserts a `DYNAMIC_BOUNDARY` marker before the dynamic tail. Above that line sit the sections that are relatively stable for the session. Below it sit fields that are rebuilt frequently, such as current date, working directory, model, and platform. The split is explicit so readers can see what changes often and what does not.",
+      "alternatives": "Mixing stable and dynamic text together works, but makes caching and debugging harder because every small runtime change is buried inside the long-lived instructions.",
       "zh": {
-        "title": "恰好五种消息类型覆盖所有协调模式",
-        "description": "消息系统恰好支持五种类型：(1) message 用于两个 agent 间的点对点通信；(2) broadcast 用于全团队公告；(3) shutdown_request 用于优雅终止；(4) shutdown_response 用于确认终止；(5) plan_approval_response 用于组长批准或拒绝队友的计划。这五种类型映射到基本协调模式：直接通信、广播、生命周期管理和审批流程。"
+        "title": "用显式边界把稳定部分和动态上下文分开",
+        "description": "builder 会在动态尾段前插入 `DYNAMIC_BOUNDARY`。它上面放的是相对稳定的 section，下面放的是更常变化的字段，比如当前日期、工作目录、模型和平台。这样读者一眼就能看出：哪些是长期说明，哪些是运行时上下文。"
       },
       "ja": {
-        "title": "正確に5つのメッセージタイプで全連携パターンをカバー",
-        "description": "メッセージングシステムは正確に5つのタイプをサポートします：(1) message は2つのエージェント間のポイントツーポイント通信、(2) broadcast はチーム全体への通知、(3) shutdown_request はグレースフルな終了要求、(4) shutdown_response はシャットダウンの確認応答、(5) plan_approval_response はリーダーによるチームメイトの計画の承認・却下。"
+        "title": "明示的な境界で安定部分と動的文脈を分ける",
+        "description": "builder は動的な末尾の前に `DYNAMIC_BOUNDARY` を入れます。上側は比較的安定した section、下側は日付・作業ディレクトリ・model・platform のような頻繁に変わる情報です。"
       }
     },
     {
-      "id": "inbox-before-api-call",
-      "title": "Check Inbox Before Every LLM Call",
-      "description": "Teammates check their inbox file at the top of every agent loop iteration, before calling the LLM API. This ensures maximum responsiveness to incoming messages: a shutdown request is seen within one loop iteration (typically seconds), not after the current task completes (potentially minutes). The inbox check is cheap (read a small file, check if new lines exist) compared to the LLM call (seconds of latency, thousands of tokens). This placement also means incoming messages can influence the next LLM call -- a message saying 'stop working on X, switch to Y' takes effect immediately.",
-      "alternatives": "Checking inbox after each tool execution would be more responsive but adds overhead to every tool call, which is more frequent than LLM calls. A separate watcher thread could monitor the inbox continuously but adds threading complexity. Checking once per LLM call is the pragmatic sweet spot: responsive enough for coordination, cheap enough to not impact performance.",
+      "id": "reminders-outside-builder",
+      "title": "Per-Turn Reminders Live Outside the Main Prompt Builder",
+      "description": "The teaching version keeps very short-lived reminders out of the main prompt assembly and wraps them as a separate `<system-reminder>` user message. That protects the long-lived system prompt from being polluted by one-turn notices and makes the boundary between durable instructions and transient nudges much clearer.",
+      "alternatives": "Folding reminders directly into the main prompt is possible, but then the prompt loses the distinction between standing rules and one-turn guidance. A separate reminder message keeps that distinction visible.",
       "zh": {
-        "title": "每次 LLM 调用前检查收件箱",
-        "description": "队友在每次 agent 循环迭代的顶部、调用 LLM API 之前检查收件箱文件。这确保了对传入消息的最大响应性：一个终止请求会在一个循环迭代内被看到（通常几秒钟），而非在当前任务完成后（可能数分钟）。收件箱检查成本很低（读取小文件，检查是否有新行），相比 LLM 调用（秒级延迟，数千 token）微不足道。这个位置还意味着传入消息可以影响下一次 LLM 调用——一条'停止 X，转去做 Y'的消息会立即生效。"
+        "title": "单轮 reminder 放在 builder 外面，别混进主 prompt",
+        "description": "这一版教学代码把特别短命的 reminder 放在主 prompt 组装链之外，用单独的 `<system-reminder>` user message 包起来。这样长期说明不会被一轮临时提示污染，长期规则和瞬时提醒的边界也更清楚。"
       },
       "ja": {
-        "title": "毎回の LLM 呼び出し前にインボックスを確認",
-        "description": "チームメイトはエージェントループの各イテレーションの冒頭、LLM API を呼び出す前にインボックスファイルを確認します。これにより受信メッセージへの応答性を最大化します：シャットダウンリクエストは1ループイテレーション以内（通常数秒）で確認され、現在のタスク完了後（数分かかる可能性）ではありません。"
+        "title": "単発 reminder は builder の外へ出す",
+        "description": "教材版では寿命の短い reminder をメイン prompt へ混ぜず、別の `<system-reminder>` user message に包みます。これにより長期 instruction と一時的な注意を分けて見せられます。"
       }
     }
   ]

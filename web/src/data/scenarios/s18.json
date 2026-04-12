@@ -1,0 +1,51 @@
+{
+  "version": "s18",
+  "title": "Worktree + Task Isolation",
+  "description": "Give each task its own isolated execution lane using git worktrees",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Create a worktree for the auth refactor task",
+      "annotation": "The user wants isolated execution so tasks don't step on each other"
+    },
+    {
+      "type": "tool_call",
+      "content": "worktree_create(name: \"auth-refactor\", task_id: 12)",
+      "toolName": "worktree_create",
+      "annotation": "A worktree is created as an execution lane and can be bound to a task immediately"
+    },
+    {
+      "type": "tool_result",
+      "content": "{\n  \"name\": \"auth-refactor\",\n  \"path\": \".worktrees/auth-refactor\",\n  \"branch\": \"wt/auth-refactor\",\n  \"task_id\": 12,\n  \"status\": \"active\"\n}",
+      "toolName": "worktree_create",
+      "annotation": "The worktree registry now has a real execution lane for task 12"
+    },
+    {
+      "type": "system_event",
+      "content": ".tasks/task_12.json -> { \"status\": \"in_progress\", \"worktree\": \"auth-refactor\", \"worktree_state\": \"active\", \"last_worktree\": \"auth-refactor\" }\n.worktrees/index.json -> { \"name\": \"auth-refactor\", \"task_id\": 12, \"status\": \"active\" }",
+      "annotation": "Creating the lane updates both the worktree registry and the task record, so control plane and execution plane stay linked"
+    },
+    {
+      "type": "tool_call",
+      "content": "worktree_enter(name: \"auth-refactor\")",
+      "toolName": "worktree_enter",
+      "annotation": "Entering the lane is explicit, so the system can record when this execution context became active"
+    },
+    {
+      "type": "system_event",
+      "content": "worktree_run(name: \"auth-refactor\", command: \"pytest tests/auth -q\") -> subprocess.run(..., cwd='.worktrees/auth-refactor')",
+      "annotation": "Commands execute inside the isolated directory, so file changes do not collide with other lanes"
+    },
+    {
+      "type": "tool_call",
+      "content": "worktree_closeout(name: \"auth-refactor\", action: \"keep\", reason: \"Need follow-up review\")",
+      "toolName": "worktree_closeout",
+      "annotation": "Closeout is a first-class decision: keep the lane for follow-up or remove it and finish the task"
+    },
+    {
+      "type": "system_event",
+      "content": ".tasks/task_12.json -> { \"closeout\": { \"action\": \"kept\", \"reason\": \"Need follow-up review\" }, \"worktree_state\": \"kept\", \"worktree\": \"auth-refactor\" }\n.worktrees/index.json -> { \"name\": \"auth-refactor\", \"status\": \"kept\", \"closeout\": { \"action\": \"keep\", \"reason\": \"Need follow-up review\" } }\n.worktrees/events.jsonl += { \"event\": \"worktree.closeout.keep\", \"task_id\": 12, \"worktree\": \"auth-refactor\", \"reason\": \"Need follow-up review\" }",
+      "annotation": "Closeout updates the task record, the lane record, and the event log together"
+    }
+  ]
+}

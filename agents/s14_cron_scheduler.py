@@ -64,17 +64,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from queue import Queue, Empty
 
-from anthropic import Anthropic
+from llm_client import Anthropic
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-if os.getenv("ANTHROPIC_BASE_URL"):
-    os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
-
 WORKDIR = Path.cwd()
-client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
-MODEL = os.environ["MODEL_ID"]
+client = Anthropic()
+MODEL = os.getenv("MODEL_ID", "nvidia/nemotron-3-super-120b-a12b:free")
 
 SCHEDULED_TASKS_FILE = WORKDIR / ".claude" / "scheduled_tasks.json"
 CRON_LOCK_FILE = WORKDIR / ".claude" / "cron.lock"

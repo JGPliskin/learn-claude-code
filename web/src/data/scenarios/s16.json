@@ -1,0 +1,55 @@
+{
+  "version": "s16",
+  "title": "Team Protocols",
+  "description": "Structured request-response patterns for coordination between agents",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Ask the backend teammate to shut down gracefully",
+      "annotation": "The user wants coordinated shutdown, not abrupt termination"
+    },
+    {
+      "type": "tool_call",
+      "content": "shutdown_request(teammate: \"backend\")",
+      "toolName": "shutdown_request",
+      "annotation": "Lead starts a structured shutdown flow instead of sending an ordinary free-form message"
+    },
+    {
+      "type": "tool_result",
+      "content": "Shutdown request req_001 sent to 'backend' (status: pending)",
+      "toolName": "shutdown_request",
+      "annotation": "The lead gets a request_id immediately so the later response can be matched reliably"
+    },
+    {
+      "type": "system_event",
+      "content": ".team/requests/req_001.json -> { \"request_id\": \"req_001\", \"kind\": \"shutdown\", \"to\": \"backend\", \"status\": \"pending\" }\n.team/inbox/backend.jsonl += {\"type\":\"shutdown_request\",\"from\":\"lead\",\"request_id\":\"req_001\",\"content\":\"Please shut down gracefully.\"}",
+      "annotation": "The request record and the inbox envelope are separate objects: one tracks workflow state, the other delivers the message"
+    },
+    {
+      "type": "system_event",
+      "content": "[backend loop] read_inbox() -> [{\"type\":\"shutdown_request\",\"request_id\":\"req_001\",\"content\":\"Please shut down gracefully.\"}]\n[backend loop] shutdown_response(request_id: \"req_001\", approve: true, reason: \"No active work\")",
+      "annotation": "The teammate responds through a structured tool call that reuses the same request_id"
+    },
+    {
+      "type": "system_event",
+      "content": ".team/requests/req_001.json -> { \"status\": \"approved\", \"resolved_by\": \"backend\", \"response\": { \"approve\": true, \"reason\": \"No active work\" } }\n.team/inbox/lead.jsonl += {\"type\":\"shutdown_response\",\"request_id\":\"req_001\",\"approve\":true}",
+      "annotation": "The record becomes durable protocol state, and the lead inbox receives the correlated response"
+    },
+    {
+      "type": "assistant_text",
+      "content": "Backend teammate approved shutdown. It will exit cleanly after finishing any in-flight work.",
+      "annotation": "The handshake ensures clean teardown rather than abrupt termination"
+    },
+    {
+      "type": "tool_call",
+      "content": "plan_approval(request_id: \"req_002\", approve: false, feedback: \"Split schema and runtime changes before you start.\")",
+      "toolName": "plan_approval",
+      "annotation": "Plan approval uses the same request/response shape, but here the lead is reviewing a teammate-submitted request record"
+    },
+    {
+      "type": "system_event",
+      "content": ".team/requests/req_002.json -> { \"kind\": \"plan_approval\", \"from\": \"backend\", \"status\": \"rejected\", \"feedback\": \"Split schema and runtime changes before you start.\" }\n.team/inbox/backend.jsonl += {\"type\":\"plan_approval_response\",\"request_id\":\"req_002\",\"approve\":false}",
+      "annotation": "Both shutdown and plan review reuse the same durable request store instead of inventing a separate protocol system"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
       "alternatives": "The model could plan internally via chain-of-thought reasoning (as it does in v0/v1). Internal planning works but is invisible and ephemeral -- once the thinking scrolls out of context, the plan is lost. Claude's extended thinking is another option, but it's not inspectable by the user or by downstream tools.",
       "zh": {
         "title": "通过 TodoWrite 让计划可见",
-        "description": "我们不让模型在思维链中默默规划，而是强制通过 TodoWrite 工具将计划外化。每个计划项都有可追踪的状态（pending、in_progress、completed）。这有三个好处：(1) 用户可以在执行前看到 agent 打算做什么；(2) 开发者可以通过检查计划状态来调试 agent 行为；(3) agent 自身可以在后续轮次中引用计划，即使早期上下文已经滚出窗口。"
+        "description": "这里不让模型把计划闷在思维链里，而是要求它通过 TodoWrite 工具把计划写出来。每个计划项都有可追踪的状态（pending、in_progress、completed）。这样有三个直接好处：(1) 用户能在执行前看到 agent 打算做什么；(2) 开发者可以通过检查计划状态来调试 agent 行为；(3) agent 自己在后续轮次里也还能回头引用计划，即使更早的上下文已经滚出窗口。"
       },
       "ja": {
         "title": "TodoWrite による計画の可視化",
@@ -30,17 +30,17 @@
       }
     },
     {
-      "id": "max-twenty-items",
-      "title": "Maximum of 20 Plan Items",
-      "description": "TodoWrite caps the plan at 20 items. This is a deliberate constraint against over-planning. Models tend to decompose tasks into increasingly fine-grained steps when unconstrained, producing 50-item plans where each step is trivial. Long plans are fragile: if step 15 fails, the remaining 35 steps may all be invalid. Short plans (under 20 items) stay at the right abstraction level and are easier to adapt when reality diverges from the plan.",
-      "alternatives": "No cap would give the model full flexibility, but in practice leads to absurdly detailed plans. A dynamic cap (proportional to task complexity) would be smarter but adds complexity. The fixed cap of 20 is a simple heuristic that works well empirically -- most real coding tasks can be expressed in 5-15 meaningful steps.",
+      "id": "stale-plan-reminder",
+      "title": "Reminder Injection Pulls the Model Back to the Plan",
+      "description": "The harness tracks how many rounds pass without a `todo` update. If the model keeps working without refreshing the plan, the system injects a reminder into the next result payload. This makes plan maintenance part of the loop itself instead of something the model has to remember perfectly on its own.",
+      "alternatives": "You could trust the model to refresh the plan without help, but long tool-heavy turns make plans easy to forget. A small reminder is cheaper and clearer than letting the plan silently drift out of use.",
       "zh": {
-        "title": "计划项上限为 20 条",
-        "description": "TodoWrite 将计划项限制在 20 条以内。这是对过度规划的刻意约束。不加限制时，模型倾向于将任务分解成越来越细粒度的步骤，产出 50 条的计划，每一步都微不足道。冗长的计划很脆弱：如果第 15 步失败，剩下的 35 步可能全部作废。20 条以内的短计划保持在正确的抽象层级，更容易在现实偏离计划时做出调整。"
+        "title": "提醒注入会把模型拉回当前计划",
+        "description": "系统会记录连续多少轮没有更新 `todo`。如果模型一直往前做却忘了刷新计划，下一次结果写回前，harness 会插入一条提醒。这让“维护计划”也成为主循环的一部分，而不只是完全依赖模型自己记得更新。"
       },
       "ja": {
-        "title": "計画項目の上限は20個",
-        "description": "TodoWrite は計画を20項目に制限します。これは過度な計画に対する意図的な制約です。制約がないとモデルはタスクをどんどん細かいステップに分解し、各ステップが些末な50項目の計画を作りがちです。長い計画は脆弱です：ステップ15が失敗すると残りの35ステップは全て無効になりかねません。20項目以内の短い計画は適切な抽象度を保ち、現実が計画から逸脱した際の適応が容易です。"
+        "title": "reminder の注入がモデルを現在の計画へ引き戻す",
+        "description": "system は `todo` の更新なしで何ターン進んだかを追跡します。モデルが計画を更新しないまま作業を続けると、次の result payload に reminder が注入されます。これにより計画の維持が loop 自体の責務になり、モデルの記憶だけに依存しなくなります。"
       }
     }
   ]

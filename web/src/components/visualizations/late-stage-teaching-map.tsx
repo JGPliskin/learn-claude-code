@@ -239,7 +239,7 @@ const SCENARIOS: Record<LateStageVersion, ChapterScenario> = {
     steps: [
       {
         title: l("先确定事件边界", "Define the event boundary first", "先にイベント境界を定義する"),
-        description: l("主循环不是随便让外部逻辑插进来，而是在固定时机主动发出 HookEvent。", "The loop does not allow random code to jump in. It emits HookEvent at stable moments.", "主ループは場当たり的に外部ロジックを差し込むのではなく、固定時点で HookEvent を出します。"),
+        description: l("主循环不是随意让外部逻辑介入，而是在固定时机主动发出 HookEvent。", "The loop does not allow random code to jump in. It emits HookEvent at stable moments.", "主ループは場当たり的に外部ロジックを差し込むのではなく、固定時点で HookEvent を出します。"),
         activeNodes: ["advance", "emit"],
         activeRecords: ["hook-event"],
         boundary: l("先定义什么时候能观察，再定义谁来观察。", "Define when the loop is observable before deciding who observes it.", "誰が観測するかの前に、いつ観測可能かを定義します。"),

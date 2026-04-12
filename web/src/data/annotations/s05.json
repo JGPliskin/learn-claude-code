@@ -2,45 +2,45 @@
   "version": "s05",
   "decisions": [
     {
-      "id": "tool-result-injection",
-      "title": "Skills Inject via tool_result, Not System Prompt",
-      "description": "When the agent invokes the Skill tool, the skill's content (a SKILL.md file) is returned as a tool_result in a user message, not injected into the system prompt. This is a deliberate caching optimization: the system prompt remains static across turns, which means API providers can cache it (Anthropic's prompt caching, OpenAI's system message caching). If skill content were in the system prompt, it would change every time a new skill is loaded, invalidating the cache. By putting dynamic content in tool_result, we keep the expensive system prompt cacheable while still getting skill knowledge into context.",
-      "alternatives": "Injecting skills into the system prompt is simpler and gives skills higher priority in the model's attention. But it breaks prompt caching (every skill load creates a new system prompt variant) and bloats the system prompt over time as skills accumulate. The tool_result approach keeps things cache-friendly at the cost of slightly lower attention priority.",
+      "id": "catalog-in-system-prompt",
+      "title": "Keep Only a Cheap Skill Catalog in the System Prompt",
+      "description": "The registry scans `SKILL.md` files at startup, but the system prompt only receives a cheap catalog: each skill's name plus a one-line description. That gives the model discovery without forcing every instruction body into every turn. The prompt stays focused on the loop and tools, while the model still knows which reusable guides exist.",
+      "alternatives": "Inlining every skill body into the system prompt is simpler, but it spends tokens on irrelevant guidance and makes the core prompt harder to reason about. Hiding skills completely would save even more space, but then the model would not know what specialized instructions are available.",
       "zh": {
-        "title": "Skill 通过 tool_result 注入，而非系统提示词",
-        "description": "当 agent 调用 Skill 工具时，Skill 内容（SKILL.md 文件）作为 tool_result 在用户消息中返回，而非注入系统提示词。这是一个刻意的缓存优化：系统提示词在各轮次间保持静态，API 提供商可以缓存它（Anthropic 的 prompt caching、OpenAI 的 system message caching）。如果 Skill 内容在系统提示词中，每次加载新 Skill 都会使缓存失效。将动态内容放在 tool_result 中，既保持了昂贵的系统提示词可缓存，又让 Skill 知识进入了上下文。"
+        "title": "系统提示词里只放轻量 Skill 目录",
+        "description": "注册表会在启动时扫描 `SKILL.md`，但系统提示词里只放轻量目录：skill 名称加一句描述。这样模型能先知道“有哪些可用手册”，却不用把每份正文都常驻在每一轮上下文里。主 prompt 仍然聚焦在主循环和工具上，同时保留按需发现的能力。"
       },
       "ja": {
-        "title": "スキルはシステムプロンプトではなく tool_result で注入",
-        "description": "エージェントが Skill ツールを呼び出すと、スキルの内容（SKILL.md ファイル）はシステムプロンプトへの注入ではなく、ユーザーメッセージ内の tool_result として返されます。これは意図的なキャッシュ最適化です：システムプロンプトはターン間で静的に保たれるため、API プロバイダーがキャッシュできます（Anthropic のプロンプトキャッシュ、OpenAI のシステムメッセージキャッシュ）。スキル内容がシステムプロンプト内にあると、新しいスキルをロードするたびにキャッシュが無効化されます。動的コンテンツを tool_result に配置することで、高コストなシステムプロンプトのキャッシュ可能性を維持しつつ、スキル知識をコンテキストに取り込めます。"
+        "title": "システムプロンプトには軽いスキル目録だけを置く",
+        "description": "レジストリは起動時に `SKILL.md` を走査しますが、システムプロンプトに入るのは軽い目録だけです。つまり各スキルの名前と短い説明だけを載せます。これによりモデルは利用可能な手引きを知りつつ、毎ターンすべての本文を背負わずに済みます。"
       }
     },
     {
-      "id": "lazy-loading",
-      "title": "On-Demand Skill Loading Instead of Upfront",
-      "description": "Skills are not loaded at startup. The agent starts with only the skill names and descriptions (from frontmatter). When the agent decides it needs a specific skill, it calls the Skill tool, which loads the full SKILL.md body into context. This keeps the initial prompt small and focused. An agent solving a Python bug doesn't need the Kubernetes deployment skill loaded -- that would waste context window space and potentially confuse the model with irrelevant instructions.",
-      "alternatives": "Loading all skills upfront guarantees the model always has all knowledge available, but wastes tokens on irrelevant skills and may hit context limits. A recommendation system (model suggests skills, human approves) adds latency. Lazy loading lets the model self-serve the knowledge it needs, when it needs it.",
+      "id": "load-skill-tool",
+      "title": "Full Skill Bodies Enter Context Only Through `load_skill`",
+      "description": "The full instruction body is not injected automatically. The model first sees the catalog, decides a task needs specialized guidance, then calls `load_skill`. The tool returns `<skill name=\"...\">...</skill>` as a `tool_result`, which appends the body to the conversation only for that moment. That keeps loading explicit, inspectable, and task-driven.",
+      "alternatives": "Auto-matching skills before the loop would feel more magical, but it hides the decision boundary and can load irrelevant guidance. A human approval step would be safer, but it adds latency to every skill use. The explicit tool call keeps the pattern visible and cheap.",
       "zh": {
-        "title": "按需加载 Skill 而非预加载",
-        "description": "Skill 不会在启动时加载。Agent 初始只拥有 Skill 名称和描述（来自 frontmatter）。当 agent 判断需要特定 Skill 时，调用 Skill 工具将完整的 SKILL.md 内容加载到上下文中。这保持了初始提示词的精简。一个正在修复 Python bug 的 agent 不需要加载 Kubernetes 部署 Skill——那会浪费上下文窗口空间，还可能用无关指令干扰模型。"
+        "title": "完整 Skill 正文只通过 `load_skill` 进入上下文",
+        "description": "完整正文不是自动注入的。模型会先看到轻量目录，判断当前任务需要专门指导后，再调用 `load_skill`。工具把 `<skill name=\"...\">...</skill>` 作为 `tool_result` 返回，把正文只在这一刻附加进对话里。这样加载动作是显式的、可检查的，也真正由任务驱动。"
       },
       "ja": {
-        "title": "起動時ではなくオンデマンドでスキルを読み込み",
-        "description": "スキルは起動時に読み込まれません。エージェントは最初、スキルの名前と説明（フロントマターから）のみを持ちます。エージェントが特定のスキルが必要だと判断すると、Skill ツールを呼び出して完全な SKILL.md の内容をコンテキストに読み込みます。これにより初期プロンプトを小さく保ちます。Python のバグを修正しているエージェントに Kubernetes デプロイのスキルは不要です――コンテキストウィンドウの無駄遣いであり、無関係な指示でモデルを混乱させかねません。"
+        "title": "完全な本文は `load_skill` 経由でのみ入る",
+        "description": "完全な指示本文は自動注入されません。モデルはまず軽い目録を見て、今の作業に専門的な手引きが必要だと判断したら `load_skill` を呼びます。ツールは `<skill name=\"...\">...</skill>` を `tool_result` として返し、その時だけ本文が会話に追加されます。"
       }
     },
     {
       "id": "frontmatter-body-split",
-      "title": "YAML Frontmatter + Markdown Body in SKILL.md",
-      "description": "Each SKILL.md file has two parts: YAML frontmatter (name, description, globs) and a markdown body (the actual instructions). The frontmatter serves as metadata for the skill registry -- it's what gets listed when the agent asks 'what skills are available?' The body is the payload that gets loaded on demand. This separation means you can list 100 skills (reading only frontmatter, a few bytes each) without loading 100 full instruction sets (potentially thousands of tokens each).",
-      "alternatives": "A separate metadata file (skill.yaml + skill.md) would work but doubles the number of files. Embedding metadata in the markdown (as headings or comments) requires parsing the full file to extract metadata. Frontmatter is a well-established convention (Jekyll, Hugo, Astro) that keeps metadata and content co-located but separately parseable.",
+      "title": "Frontmatter Handles Discovery Metadata, Body Stays Separate",
+      "description": "Each `SKILL.md` is split into simple frontmatter metadata plus the markdown body. In this teaching version, the registry only depends on lightweight fields such as `name` and `description`, and falls back to the directory name if `name` is missing. That keeps discovery cheap and keeps the richer task instructions separate until the model actually asks for them.",
+      "alternatives": "Separate manifest files would work, but double the file count. Parsing the whole markdown body every time would also work, but it makes discovery more expensive and blurs the line between metadata and instructions.",
       "zh": {
-        "title": "SKILL.md 采用 YAML Frontmatter + Markdown 正文",
-        "description": "每个 SKILL.md 文件有两部分：YAML frontmatter（名称、描述、globs）和 markdown 正文（实际指令）。Frontmatter 作为 Skill 注册表的元数据——当 agent 问'有哪些可用 Skill'时，展示的就是这些信息。正文是按需加载的有效负载。这种分离意味着可以列出 100 个 Skill（每个只读几字节的 frontmatter）而不必加载 100 套完整指令集（每套可能数千 token）。"
+        "title": "Frontmatter 负责发现层元数据，正文继续单独保留",
+        "description": "每个 `SKILL.md` 都分成简单的 frontmatter 元数据和 markdown 正文。这个教学实现里，注册表真正依赖的只是 `name`、`description` 这样的轻量字段；如果缺少 `name`，就回退到目录名。这样发现层保持便宜，真正的任务指令仍然等到模型主动请求时才加载。"
       },
       "ja": {
-        "title": "SKILL.md で YAML フロントマター + Markdown 本文",
-        "description": "各 SKILL.md ファイルは2つの部分で構成されます：YAML フロントマター（名前、説明、globs）と Markdown 本文（実際の指示）。フロントマターはスキルレジストリのメタデータとして機能し、エージェントが「どんなスキルが利用可能か」と問い合わせた際に一覧表示されます。本文はオンデマンドで読み込まれるペイロードです。この分離により、100個のスキル一覧表示（各数バイトのフロントマターのみ読み取り）が100個の完全な指示セット（各数千トークン）のロードなしに可能になります。"
+        "title": "フロントマターは発見用メタデータだけを持つ",
+        "description": "各 `SKILL.md` は軽いフロントマターと Markdown 本文に分かれています。この教材版でレジストリが本当に使うのは `name` や `description` のような軽い項目だけで、`name` がなければディレクトリ名に戻ります。発見層を安く保ち、詳しい手順は必要になった時だけ読み込みます。"
       }
     }
   ]

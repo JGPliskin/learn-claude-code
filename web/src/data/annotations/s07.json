@@ -2,59 +2,45 @@
   "version": "s07",
   "decisions": [
     {
-      "id": "file-based-persistence",
-      "title": "Tasks Stored as JSON Files, Not In-Memory",
-      "description": "Tasks are persisted as JSON files in a .tasks/ directory on the filesystem instead of being held in memory. This has three critical benefits: (1) Tasks survive process crashes -- if the agent dies mid-task, the task board is still on disk when it restarts. (2) Multiple agents can read and write to the same task directory, enabling multi-agent coordination without shared memory. (3) Humans can inspect and manually edit task files for debugging. The filesystem becomes the shared database.",
-      "alternatives": "In-memory storage (like v2's TodoWrite) is simpler and faster but loses state on crash and doesn't work across multiple agent processes. A proper database (SQLite, Redis) would provide ACID guarantees and better concurrency, but adds a dependency and operational complexity. Files are the zero-dependency persistence layer that works everywhere.",
+      "id": "staged-permission-check",
+      "title": "Permission Is a Staged Check Before Execution",
+      "description": "Tool calls do not execute directly. The harness first runs a staged permission check: bash commands go through a lightweight security validator, then normal tool calls flow through deny rules, mode decisions, allow rules, and finally the ask-user fallback. The output is still a small structured decision such as `allow`, `deny`, or `ask`, which the caller can act on before any handler runs.",
+      "alternatives": "Letting tools run immediately would be simpler, but unsafe. A single boolean gate would also be simpler, but it would collapse several different cases into one branch and make the system harder to extend or explain.",
       "zh": {
-        "title": "任务存储为 JSON 文件，而非内存",
-        "description": "任务以 JSON 文件形式持久化在 .tasks/ 目录中，而非保存在内存里。这有三个关键好处：(1) 任务在进程崩溃后仍然存在——如果 agent 在任务中途崩溃，重启后任务板仍在磁盘上；(2) 多个 agent 可以读写同一任务目录，无需共享内存即可实现多代理协调；(3) 人类可以查看和手动编辑任务文件来调试。文件系统就是共享数据库。"
+        "title": "执行前先走分阶段的权限检查",
+        "description": "工具调用不会直接执行。harness 会先跑一段分阶段检查：`bash` 先经过轻量安全校验，普通工具再进入 deny 规则、模式判定、allow 规则，最后才落到询问用户的兜底分支。真正交给执行层之前，系统先拿到的是 `allow`、`deny`、`ask` 这样的结构化决定。"
       },
       "ja": {
-        "title": "タスクをメモリではなく JSON ファイルとして保存",
-        "description": "タスクはメモリ内ではなく .tasks/ ディレクトリに JSON ファイルとして永続化されます。3つの重要な利点があります：(1) プロセスのクラッシュ後もタスクが存続する――エージェントがタスク途中でクラッシュしても、再起動時にタスクボードはディスク上に残っています。(2) 複数のエージェントが同じタスクディレクトリを読み書きでき、共有メモリなしにマルチエージェント連携が可能になります。(3) 人間がデバッグのためにタスクファイルを検査・手動編集できます。ファイルシステムが共有データベースになります。"
+        "title": "実行前に段階的な許可チェックを通す",
+        "description": "ツール呼び出しはそのまま実行されません。harness はまず段階的なチェックを走らせます。`bash` は軽い安全検査を通り、その後に deny ルール、モード判定、allow ルール、最後にユーザー確認へ進みます。"
       }
     },
     {
-      "id": "dependency-graph",
-      "title": "Tasks Have blocks/blockedBy Dependency Fields",
-      "description": "Each task can declare which other tasks it blocks (downstream dependents) and which tasks block it (upstream dependencies). An agent will not start a task that has unresolved blockedBy dependencies. This is essential for multi-agent coordination: when Agent A is writing the database schema and Agent B needs to write queries against it, Agent B's task is blockedBy Agent A's task. Without dependencies, both agents might start simultaneously and Agent B would work against a schema that doesn't exist yet.",
-      "alternatives": "Simple priority ordering (high/medium/low) doesn't capture 'task B literally cannot start until task A finishes.' A centralized coordinator that assigns tasks in order would work but creates a single point of failure and bottleneck. Declarative dependencies let each agent independently determine what it can work on by reading the task files.",
+      "id": "three-teaching-modes",
+      "title": "Start with Three Clear Modes: `default`, `plan`, `auto`",
+      "description": "The teaching version keeps mode design intentionally small. `default` asks about unmatched actions, `plan` blocks writes while letting read-only work continue, and `auto` lets safe reads pass while still slowing down riskier operations. That gives a usable safety-speed tradeoff without introducing a large policy matrix on day one.",
+      "alternatives": "A richer mode matrix could express more combinations, but it would make the chapter harder to implement from scratch. Starting with three modes keeps the control surface understandable and matches the harness code directly.",
       "zh": {
-        "title": "任务具有 blocks/blockedBy 依赖字段",
-        "description": "每个任务可以声明它阻塞哪些任务（下游依赖）以及它被哪些任务阻塞（上游依赖）。Agent 不会开始有未解决 blockedBy 依赖的任务。这对多代理协调至关重要：当 Agent A 在编写数据库 schema、Agent B 需要写查询时，Agent B 的任务被 Agent A 的任务阻塞。没有依赖关系，两个 agent 可能同时开始，而 Agent B 会针对一个尚不存在的 schema 工作。"
+        "title": "先用三种清楚的模式：`default`、`plan`、`auto`",
+        "description": "这个教学版本故意把模式收得很小：`default` 会对未命中的操作发起确认，`plan` 会拦住写操作但放行只读动作，`auto` 会自动放行安全读取，同时继续放慢更有风险的动作。这样先把安全和流畅度的取舍讲清楚，不必一上来就做复杂策略矩阵。"
       },
       "ja": {
-        "title": "タスクに blocks/blockedBy 依存関係フィールド",
-        "description": "各タスクは、自分がブロックするタスク（下流の依存先）と、自分をブロックするタスク（上流の依存元）を宣言できます。エージェントは未解決の blockedBy 依存がある タスクを開始しません。これはマルチエージェント連携に不可欠です：エージェント A がデータベーススキーマを書いていてエージェント B がそれに対するクエリを書く必要がある場合、B のタスクは A のタスクにブロックされます。依存関係がなければ両エージェントが同時に開始し、B はまだ存在しないスキーマに対して作業することになります。"
+        "title": "まずは `default`・`plan`・`auto` の3モード",
+        "description": "教材版ではモード設計を意図的に小さくしています。`default` は未一致の操作を確認し、`plan` は書き込みを止めつつ読み取りを許可し、`auto` は安全な読み取りを自動承認します。"
       }
     },
     {
-      "id": "task-default-todo-coexistence",
-      "title": "Task as Course Default, Todo Still Useful",
-      "description": "TaskManager extends the Todo mental model and becomes the default workflow from s07 onward in this course. Both track work items with statuses, but TaskManager adds file persistence (survives crashes), dependency tracking (blocks/blockedBy), ownership fields, and multi-process coordination. Todo remains useful for short, linear, one-shot tracking where heavyweight coordination is unnecessary.",
-      "alternatives": "Using only Todo keeps the model minimal but weak for long-running or collaborative work. Using only Task everywhere maximizes consistency but can feel heavy for tiny one-off tasks.",
+      "id": "ask-path-can-persist",
+      "title": "The Ask Path Can Persist a Future Allow Rule",
+      "description": "Interactive approval is not just a one-shot yes/no prompt. When the user answers `always`, the permission manager appends a new allow rule so the same kind of tool call can pass later without asking again. That turns repeated approval into a small runtime policy update instead of making the agent re-negotiate the same safe action every time.",
+      "alternatives": "Keeping approvals purely one-shot is simpler, but it makes repetitive workflows noisy. Persisting a rule from the approval path keeps the teaching implementation small while still showing how policy can evolve at runtime.",
       "zh": {
-        "title": "Task 为课程主线，Todo 仍有适用场景",
-        "description": "TaskManager 延续了 Todo 的心智模型，并在本课程 s07 之后成为默认主线。两者都管理带状态的任务项，但 TaskManager 增加了文件持久化（崩溃后可恢复）、依赖追踪（blocks/blockedBy）、owner 字段与多进程协作能力。Todo 仍适合短、线性、一次性的轻量跟踪。"
+        "title": "询问分支还能顺手持久化一条 allow 规则",
+        "description": "交互确认不只是一次性的 yes/no。当用户回答 `always` 时，权限管理器会追加一条新的 allow 规则，让同类工具调用以后可以直接通过，不必每次都重新问一遍。这样重复批准会变成一次小型运行时策略更新，而不是让 agent 永远卡在同一类确认上。"
       },
       "ja": {
-        "title": "Task を主線にしつつ Todo も併存",
-        "description": "TaskManager は Todo のメンタルモデルを拡張し、本コースでは s07 以降のデフォルトになる。どちらもステータス付き作業項目を扱うが、TaskManager にはファイル永続化（クラッシュ耐性）、依存関係追跡（blocks/blockedBy）、owner、マルチプロセス協調がある。Todo は短く直線的な単発作業では引き続き有効。"
-      }
-    },
-    {
-      "id": "task-write-discipline",
-      "title": "Durability Needs Write Discipline",
-      "description": "File persistence reduces context loss, but it does not remove concurrent-write risks by itself. Before writing task state, reload the JSON, validate expected status/dependency fields, and then save atomically. This prevents one agent from silently overwriting another agent's transition.",
-      "alternatives": "Blind overwrite writes are simpler but can corrupt coordination state under parallel execution. A database with optimistic locking would enforce stronger safety, but the course keeps file-based state for zero-dependency teaching.",
-      "zh": {
-        "title": "持久化仍需要写入纪律",
-        "description": "文件持久化能降低上下文丢失，但不会自动消除并发写入风险。写任务状态前应先重读 JSON、校验 `status/blockedBy` 是否符合预期，再原子写回，避免不同 agent 悄悄覆盖彼此状态。"
-      },
-      "ja": {
-        "title": "耐久性には書き込み規律が必要",
-        "description": "ファイル永続化だけでは並行書き込み競合は防げない。更新前に JSON を再読込し、`status/blockedBy` を検証して原子的に保存することで、他エージェントの遷移上書きを防ぐ。"
+        "title": "確認ルートから allow ルールを追加できる",
+        "description": "対話確認は一度きりの yes/no ではありません。ユーザーが `always` と答えると、permission manager は新しい allow ルールを追加し、同種の呼び出しを次回から毎回聞き直さず通せます。"
       }
     }
   ]

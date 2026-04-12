@@ -1,0 +1,49 @@
+{
+  "version": "s13",
+  "title": "Background Tasks",
+  "description": "Run slow work in the background while the main loop continues",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Run the full test suite, but don't block while it's running",
+      "annotation": "The user wants long-running work without freezing the conversation"
+    },
+    {
+      "type": "tool_call",
+      "content": "background_run(command: \"pytest tests/ -v\")",
+      "toolName": "background_run",
+      "annotation": "The harness starts one runtime execution slot and returns immediately instead of blocking the main loop"
+    },
+    {
+      "type": "tool_result",
+      "content": "Background task 8f3a1c2d started: pytest tests/ -v (output_file=.runtime-tasks/8f3a1c2d.log)",
+      "toolName": "background_run",
+      "annotation": "The start result gives the agent a live runtime task id plus the file that will hold full output"
+    },
+    {
+      "type": "assistant_text",
+      "content": "Tests are running in the background as task 8f3a1c2d. I can keep working while they finish, and I’ll use the preview or the log file when the result comes back.",
+      "annotation": "The loop keeps moving because the runtime slot is separate from the durable work graph"
+    },
+    {
+      "type": "user_message",
+      "content": "While that runs, inspect the auth module and tell me where the likely failures are.",
+      "annotation": "The user continues the conversation instead of waiting on the slow command"
+    },
+    {
+      "type": "system_event",
+      "content": "[Before next model call] drain_notifications() -> [\"[Background task 8f3a1c2d completed] pytest tests/ -v :: 42 passed, 2 failed (full log: .runtime-tasks/8f3a1c2d.log)\"]",
+      "annotation": "Before each model call, the harness drains the background queue and prepares lightweight completion notices"
+    },
+    {
+      "type": "user_message",
+      "content": "<background-results>\n[Background task 8f3a1c2d completed] pytest tests/ -v :: 42 passed, 2 failed (full log: .runtime-tasks/8f3a1c2d.log)\n</background-results>",
+      "annotation": "Notifications re-enter the loop as a synthetic user message instead of mutating message history from the worker thread"
+    },
+    {
+      "type": "assistant_text",
+      "content": "The background run finished with 42 passed and 2 failed. I already have the preview, and the full output is still on disk in .runtime-tasks/8f3a1c2d.log if we need to inspect the exact failures.",
+      "annotation": "This chapter's point is the bridge back into the loop: preview in the queue, full artifact on disk"
+    }
+  ]
+}

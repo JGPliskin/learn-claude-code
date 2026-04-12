@@ -1,53 +1,56 @@
 {
   "version": "s07",
-  "title": "Tasks",
-  "description": "Agent uses persistent file-based tasks with dependencies",
+  "title": "Permission System",
+  "description": "Agent checks writes through the permission pipeline before executing them",
   "steps": [
     {
+      "type": "system_event",
+      "content": "[PermissionManager] mode=default",
+      "annotation": "The session starts in the default mode, which asks about unmatched risky actions"
+    },
+    {
       "type": "user_message",
-      "content": "Build a REST API with user auth, database, and deployment config",
-      "annotation": "Multi-part task requiring dependency tracking"
+      "content": "Create a small deploy script under scripts/release.sh",
+      "annotation": "The request is reasonable, but it still proposes a write action"
     },
     {
       "type": "tool_call",
-      "content": "create_task(\"Set up database schema\", deps=[])\ncreate_task(\"Implement user model\", deps=[1])\ncreate_task(\"Add auth endpoints\", deps=[2])\ncreate_task(\"Write deployment config\", deps=[3])",
-      "toolName": "task_manager",
-      "annotation": "TaskManager creates file-based tasks with explicit dependencies"
-    },
-    {
-      "type": "tool_result",
-      "content": "Created 4 tasks in .tasks/\n  #1 Set up database schema [ready]\n  #2 Implement user model [blocked by #1]\n  #3 Add auth endpoints [blocked by #2]\n  #4 Write deployment config [blocked by #3]",
-      "toolName": "task_manager",
-      "annotation": "Tasks persisted to .tasks/ directory as JSON files"
-    },
-    {
-      "type": "tool_call",
-      "content": "schema.sql\n---\nCREATE TABLE users (id SERIAL PRIMARY KEY, email TEXT UNIQUE, password_hash TEXT);",
+      "content": "scripts/release.sh\n---\n#!/usr/bin/env bash\necho deploy\n",
       "toolName": "write_file",
-      "annotation": "Working on task #1"
+      "annotation": "Before this write runs, it must pass through the permission pipeline"
+    },
+    {
+      "type": "system_event",
+      "content": "[Permission] No deny rule matched. Default mode does not auto-allow this write. Asking user...",
+      "annotation": "The call falls through to the interactive approval path"
+    },
+    {
+      "type": "system_event",
+      "content": "[User reply] always -> appended allow rule {\"tool\":\"write_file\",\"path\":\"*\",\"behavior\":\"allow\"}",
+      "annotation": "Choosing `always` turns this approval into a reusable allow rule"
     },
     {
       "type": "tool_result",
-      "content": "File written successfully",
+      "content": "Wrote 32 bytes",
       "toolName": "write_file",
-      "annotation": "Schema created"
+      "annotation": "The original write now executes because the user approved it"
     },
     {
       "type": "tool_call",
-      "content": "complete_task(1)",
-      "toolName": "task_manager",
-      "annotation": "Completing task #1 automatically unblocks task #2"
+      "content": "scripts/release.sh\n---\n#!/usr/bin/env bash\necho deploy\necho done\n",
+      "toolName": "write_file",
+      "annotation": "A similar write arrives later in the same session"
     },
     {
       "type": "tool_result",
-      "content": "Task #1 completed. Task #2 is now ready.",
-      "toolName": "task_manager",
-      "annotation": "File-based persistence outlives process memory"
+      "content": "Wrote 42 bytes",
+      "toolName": "write_file",
+      "annotation": "The persisted allow rule lets the repeated safe write pass without another prompt"
     },
     {
       "type": "assistant_text",
-      "content": "Database schema is done. Moving to user model implementation.",
-      "annotation": "Dependency graph ensures tasks execute in correct order"
+      "content": "The deploy script is in place. The first write needed approval, and the later write reused the rule you allowed.",
+      "annotation": "Permission checks sit between model intent and execution, and the approval path can update policy for later calls"
     }
   ]
 }

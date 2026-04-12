@@ -68,12 +68,12 @@ const COMPARE_EXTRA_TEXT = {
     ja: "これは最も安定した1段階の比較です",
   },
   adjacentBody: {
-    zh: "A 和 B 相邻，最适合看“系统刚刚多了一条什么分支、一个什么状态容器、为什么现在引入它”。",
+    zh: "A 和 B 相邻，最适合看“系统刚刚多了一条什么分支、一个什么状态容器，以及为什么偏偏在这里引入它”。",
     en: "A and B are adjacent, so this is the cleanest way to see the exact new branch, state container, and reason for introducing it now.",
     ja: "A と B は隣接しているため、何が新しい分岐で、何が新しい状態容器で、なぜ今入るのかを最も素直に見られます。",
   },
   adjacentNext: {
-    zh: "先看执行流，再看架构图，最后再决定要不要往下看源码 diff。",
+    zh: "先看执行流，再看架构图，最后再决定要不要继续往下看源码 diff。",
     en: "Read the execution flow first, then the architecture view, and only then decide whether you need the source diff.",
     ja: "まず実行フロー、その後アーキテクチャ図を見て、最後に必要ならソース diff へ進みます。",
   },
@@ -83,12 +83,12 @@ const COMPARE_EXTRA_TEXT = {
     ja: "これは同一段階内の飛び読みです",
   },
   sameLayerBody: {
-    zh: "你仍然在同一个能力阶段里，但中间被跳过的章节往往刚好承担了“把概念拆开”的工作，所以阅读风险已经明显高于相邻章节对比。",
+    zh: "你还在同一个能力阶段里，但中间跳过的章节往往刚好负责“把概念拆开”，所以阅读风险已经明显高于相邻章节对比。",
     en: "You are still inside one stage, but the skipped chapters often carry the conceptual separation work, so the reading risk is already much higher than an adjacent comparison.",
     ja: "同じ段階内ではありますが、飛ばした章が概念分離を担っていることが多く、隣接比較より理解リスクはかなり高くなります。",
   },
   sameLayerNext: {
-    zh: "如果开始读混，先回看 B 的前一章，再回桥接资料，而不是直接硬啃源码差异。",
+    zh: "如果开始读混，先回看 B 的前一章，再回桥接资料，不要一上来就硬啃源码差异。",
     en: "If things start to blur, revisit the chapter right before B and then the bridge docs before forcing the source diff.",
     ja: "混ざり始めたら、まず B の直前の章と bridge doc に戻ってからソース diff を見ます。",
   },
@@ -98,12 +98,12 @@ const COMPARE_EXTRA_TEXT = {
     ja: "これは段階をまたぐジャンプです",
   },
   crossLayerBody: {
-    zh: "跨阶段对比最大的风险，不是“功能更多了”，而是系统边界已经重画了。你需要先确认自己稳住了前一个阶段的目标，再去看 B。",
+    zh: "跨阶段对比最大的风险，不是“功能更多了”，而是系统边界已经重新画过了。你得先确认自己稳住了前一个阶段的目标，再去看 B。",
     en: "The main risk in a cross-stage jump is not more features. It is that the system boundary has been redrawn. Make sure you actually hold the previous stage before reading B.",
     ja: "段階またぎの最大リスクは機能量ではなく、システム境界そのものが描き直されていることです。B を読む前に前段階を本当に保持している必要があります。",
   },
   crossLayerNext: {
-    zh: "先补桥接文档，再用时间线确认阶段切换理由；如果还虚，就先比较 `B` 的前一章和 `B` 本章。",
+    zh: "先补桥接文档，再用时间线确认阶段切换的理由；如果还不稳，就先比较 `B` 的前一章和 `B` 本章。",
     en: "Start with the bridge docs, then use the timeline to confirm why the stage boundary changes here. If it still feels shaky, compare the chapter right before B with B first.",
     ja: "先に bridge doc を見て、その後 timeline でなぜここで段階が切り替わるのかを確認します。まだ不安なら、まず B の直前章と B を比較します。",
   },
@@ -118,12 +118,12 @@ const COMPARE_EXTRA_TEXT = {
     ja: "ワンクリック比較",
   },
   quickTitle: {
-    zh: "先用这些最稳的比较入口，不必每次手选两章",
+    zh: "先用这些最稳的比较入口，不必每次都手选两章",
     en: "Start with these safe comparison moves instead of selecting two chapters every time",
     ja: "毎回2章を手で選ぶ前に、まず安定した比較入口を使う",
   },
   quickBody: {
-    zh: "这些按钮优先覆盖最值得反复看的相邻升级和阶段切换，适合第一次理解章节边界，也适合读到一半开始混时快速重启。",
+    zh: "这些按钮优先覆盖最值得反复看的相邻升级和阶段切换，适合第一次理解章节边界，也适合读到一半开始混时拿来快速重启。",
     en: "These presets cover the most useful adjacent upgrades and stage boundaries. They work both for a first pass and for resetting when chapter boundaries start to blur.",
     ja: "ここには最も見返す価値の高い隣接アップグレードと段階切り替えを置いてあります。初回読みにも、途中で境界が混ざった時の立て直しにも向いています。",
   },
@@ -133,7 +133,7 @@ const COMPARE_EXTRA_TEXT = {
     ja: "B の直前章と B を比べる",
   },
   quickPreviousBody: {
-    zh: "如果现在这次跳跃太大，先退回 B 的前一章和 B 做相邻对比，会更容易看清这章真正新增了什么。",
+    zh: "如果这次跳跃对你来说太大了，先退回 B 的前一章和 B 做相邻对比，会更容易看清这章到底新增了什么。",
     en: "If the current jump is too large, compare the chapter right before B with B first. That is usually the clearest way to see what B really adds.",
     ja: "今のジャンプが大きすぎるなら、まず B の直前章と B を比較すると、この章が本当に何を増やしたのかを最も見やすくなります。",
   },

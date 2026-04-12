@@ -1,38 +1,42 @@
 {
   "version": "s10",
-  "title": "Team Protocols",
-  "description": "Request-response protocols for shutdown and plan approval",
+  "title": "System Prompt",
+  "description": "Agent assembles the system prompt from fixed sections before each model call",
   "steps": [
     {
+      "type": "system_event",
+      "content": "[SystemPromptBuilder] Building prompt sections: core -> tools -> skills -> memory -> CLAUDE.md -> DYNAMIC_BOUNDARY -> dynamic context",
+      "annotation": "The prompt is assembled in a fixed order instead of being kept as one hardcoded string"
+    },
+    {
+      "type": "system_event",
+      "content": "# Available tools\n- bash(command)\n- read_file(path, limit)\n- write_file(path, content)\n- edit_file(path, old_text, new_text)",
+      "annotation": "Tool descriptions are generated from the tool definitions, not hand-copied into a giant prompt blob"
+    },
+    {
+      "type": "system_event",
+      "content": "# Memories (persistent)\n[user] prefer_pnpm: User prefers pnpm over npm\nUse pnpm for package management commands.",
+      "annotation": "Saved memory is re-injected as one section of the prompt pipeline"
+    },
+    {
+      "type": "system_event",
+      "content": "# CLAUDE.md instructions\n## From project root (CLAUDE.md)\nPrefer small, reviewable edits.\n\n=== DYNAMIC_BOUNDARY ===\n\n# Dynamic context\nCurrent date: 2026-04-11\nWorking directory: /workspace/project\nModel: demo-model\nPlatform: Linux",
+      "annotation": "Stable instruction sources appear above the boundary; fast-changing runtime fields appear below it"
+    },
+    {
       "type": "user_message",
-      "content": "Work is done. Shut down the team gracefully.",
-      "annotation": "Can't just kill threads -- need coordinated shutdown"
+      "content": "<system-reminder>\nThis turn only: explain the edit before writing files.\n</system-reminder>",
+      "annotation": "A one-turn reminder is attached separately instead of polluting the long-lived system prompt"
     },
     {
-      "type": "tool_call",
-      "content": "shutdown_request(\n  teammate: \"backend-dev\",\n  request_id: \"req_abc123\"\n)",
-      "toolName": "shutdown_teammate",
-      "annotation": "request_id correlates the request with the response"
-    },
-    {
-      "type": "system_event",
-      "content": "[Shutdown FSM] req_abc123: pending\n  Lead -> backend-dev inbox:\n  { type: \"shutdown_request\", request_id: \"req_abc123\" }",
-      "annotation": "FSM tracks state: pending -> approved | rejected"
-    },
-    {
-      "type": "system_event",
-      "content": "[backend-dev] Received shutdown request req_abc123\n  Current task: none (idle)\n  Decision: approve\n  -> lead inbox: { type: \"shutdown_response\", request_id: \"req_abc123\", approve: true }",
-      "annotation": "Teammate decides whether to approve based on its own state"
-    },
-    {
-      "type": "system_event",
-      "content": "[Shutdown FSM] req_abc123: approved\n  backend-dev thread stopped\n  Status: idle -> shutdown",
-      "annotation": "Same request_id pattern works for plan approval too"
+      "type": "user_message",
+      "content": "Update the package scripts to use pnpm.",
+      "annotation": "The model now sees one assembled input made from prompt sections plus the short-lived reminder"
     },
     {
       "type": "assistant_text",
-      "content": "backend-dev shut down gracefully. The same request_id + FSM pattern handles plan approval: teammate submits plan, lead approves/rejects with the correlated request_id.",
-      "annotation": "One pattern (request_id correlation), two applications (shutdown + plan approval)"
+      "content": "I'll update the package scripts to use pnpm. The standing prompt gives me the tool list and persistent preferences, and the reminder only affects this turn.",
+      "annotation": "This chapter's point is the assembly boundary: durable sections in the builder, transient nudges outside it"
     }
   ]
 }

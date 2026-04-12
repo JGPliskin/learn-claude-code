@@ -4,14 +4,6 @@ export const GENERIC_OVERVIEW_VERSIONS = new Set([
   "s09",
   "s10",
   "s11",
-  "s12",
-  "s13",
-  "s14",
-  "s15",
-  "s16",
-  "s17",
-  "s18",
-  "s19",
 ]);
 
 export const GENERIC_SCENARIO_VERSIONS = new Set(GENERIC_OVERVIEW_VERSIONS);

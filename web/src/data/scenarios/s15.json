@@ -1,0 +1,61 @@
+{
+  "version": "s15",
+  "title": "Agent Teams",
+  "description": "Persistent teammates with independent inboxes for long-running collaboration",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Spawn a teammate to handle documentation while I work on the code",
+      "annotation": "The user wants parallel work streams with persistent workers"
+    },
+    {
+      "type": "tool_call",
+      "content": "spawn_teammate(name: \"doc_writer\", role: \"documentation\", prompt: \"Document the auth module while lead patches the code.\")",
+      "toolName": "spawn_teammate",
+      "annotation": "Unlike disposable subagents, a teammate gets a durable identity and its own long-lived loop"
+    },
+    {
+      "type": "tool_result",
+      "content": "Spawned 'doc_writer' (role: documentation)",
+      "toolName": "spawn_teammate",
+      "annotation": "The new worker starts immediately instead of returning one summary and disappearing"
+    },
+    {
+      "type": "tool_call",
+      "content": "send_message(to: \"doc_writer\", content: \"Document the auth module and send me a short summary when done.\")",
+      "toolName": "send_message",
+      "annotation": "Lead assigns follow-up work through the mailbox instead of respawning the worker"
+    },
+    {
+      "type": "tool_result",
+      "content": "Sent message to doc_writer",
+      "toolName": "send_message",
+      "annotation": "Mailbox writes are append-only: one new JSON line goes into the teammate inbox"
+    },
+    {
+      "type": "system_event",
+      "content": ".team/config.json -> { members: [{ name: 'doc_writer', role: 'documentation', status: 'working' }] }\n.team/inbox/doc_writer.jsonl += {\"type\":\"message\",\"from\":\"lead\",\"content\":\"Document the auth module and send me a short summary when done.\"}",
+      "annotation": "The roster tracks durable teammate state, while the inbox carries new work into that teammate loop"
+    },
+    {
+      "type": "assistant_text",
+      "content": "doc_writer is running as a teammate now. I’ve queued the documentation request in their inbox, and they can send the result back without being respawned.",
+      "annotation": "The lead continues its own work while the teammate handles a separate stream"
+    },
+    {
+      "type": "system_event",
+      "content": "[doc_writer loop] BUS.read_inbox('doc_writer') -> [{\"type\":\"message\",\"from\":\"lead\",\"content\":\"Document the auth module and send me a short summary when done.\"}]\n[doc_writer loop] send_message(to='lead', content='Auth module docs complete: login flow, token refresh, and error cases are now documented.')",
+      "annotation": "Each teammate drains its own inbox before the next model call, then replies through the same MessageBus"
+    },
+    {
+      "type": "user_message",
+      "content": "<inbox>[\n  {\"type\": \"message\", \"from\": \"doc_writer\", \"content\": \"Auth module docs complete: login flow, token refresh, and error cases are now documented.\"}\n]</inbox>",
+      "annotation": "Lead sees teammate output by draining its own inbox at the top of the next loop"
+    },
+    {
+      "type": "assistant_text",
+      "content": "doc_writer finished the documentation pass and sent the summary back through the team inbox. The key difference from a subagent is that this worker stays on the roster and can take another message later.",
+      "annotation": "This chapter's core idea is durable teammates with inboxes, not one-shot delegation"
+    }
+  ]
+}

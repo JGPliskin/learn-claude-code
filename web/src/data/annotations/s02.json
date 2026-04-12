@@ -4,43 +4,43 @@
     {
       "id": "four-tools-not-twenty",
       "title": "Why Exactly Four Tools",
-      "description": "The four tools are bash, read_file, write_file, and edit_file. Together they cover roughly 95% of coding tasks. Bash handles execution and arbitrary commands. Read_file provides precise file reading with line numbers. Write_file creates or overwrites files. Edit_file does surgical string replacement. More tools would increase the model's cognitive load -- it has to decide which tool to use, and more options means more chances of picking the wrong one. Fewer tools also means fewer tool schemas to maintain and fewer edge cases to handle.",
+      "description": "The four tools are bash, read_file, write_file, and edit_file. Together they cover most early coding tasks. Bash handles execution and arbitrary commands. Read_file provides structured file reading with optional limits. Write_file creates or overwrites files. Edit_file does exact string replacement. More tools would increase the model's cognitive load, while this smaller set is enough to teach structured file I/O without changing the loop.",
       "alternatives": "We could add specialized tools (list_directory, search_files, http_request), and later versions do. But at this stage, bash already covers those use cases. The split from v0's single tool to v1's four tools is specifically about giving the model structured I/O for file operations, where bash's quoting and escaping often trips up the model.",
       "zh": {
         "title": "为什么恰好四个工具",
-        "description": "四个工具分别是 bash、read_file、write_file 和 edit_file，覆盖了大约 95% 的编程任务。Bash 处理执行和任意命令；read_file 提供带行号的精确文件读取；write_file 创建或覆盖文件；edit_file 做精确的字符串替换。工具越多，模型的认知负担越重——它必须在更多选项中做选择，选错的概率也随之增加。更少的工具也意味着更少的 schema 需要维护、更少的边界情况需要处理。"
+        "description": "这四个工具分别是 bash、read_file、write_file、edit_file，已经足够覆盖前期大多数编程任务。bash 负责执行与任意命令；read_file 提供结构化文件读取，并支持可选截断；write_file 创建或覆盖文件；edit_file 做精确字符串替换。工具再继续增加，只会让模型多记一层选择成本；当前这组已经足够把结构化文件 I/O 讲清楚。"
       },
       "ja": {
         "title": "なぜ正確に4つのツールなのか",
-        "description": "4つのツールは bash、read_file、write_file、edit_file です。これらでコーディングタスクの約95%をカバーします。Bash は実行と任意のコマンドを処理し、read_file は行番号付きの正確なファイル読み取りを提供し、write_file はファイルの作成・上書きを行い、edit_file は外科的な文字列置換を行います。ツールが増えるとモデルの認知負荷が増大し、どのツールを使うかの判断でミスが増えます。ツールが少ないことは、メンテナンスすべきスキーマとエッジケースの削減も意味します。"
+        "description": "4つのツールは bash、read_file、write_file、edit_file です。これだけで初期のコーディング作業の大半を扱えます。Bash は実行と任意コマンド、read_file は構造化されたファイル読み取りと任意の上限、write_file は作成と上書き、edit_file は正確な文字列置換を担当します。ツールを増やしすぎると model の選択負荷が増えますが、この最小集合なら構造化された file I/O を十分に教えられます。"
       }
     },
     {
-      "id": "model-as-agent",
-      "title": "The Model IS the Agent",
-      "description": "The core agent loop is trivially simple: while True, call the LLM, if it returns tool_use blocks then execute them and feed results back, if it returns only text then stop. There is no router, no decision tree, no workflow engine. The model itself decides what to do, when to stop, and how to recover from errors. The code is just plumbing that connects the model to tools. This is a philosophical stance: agent behavior emerges from the model, not from the framework.",
-      "alternatives": "Many agent frameworks add elaborate orchestration layers: ReAct loops with explicit Thought/Action/Observation parsing, LangChain-style chains, AutoGPT-style goal decomposition. These frameworks assume the model needs scaffolding to behave as an agent. Our approach assumes the model already knows how to be an agent -- it just needs tools to act on the world.",
+      "id": "dispatch-map-keeps-loop-stable",
+      "title": "Dispatch Map Lets Tools Grow Without Rewriting the Loop",
+      "description": "s02 does not change the loop shape from s01. Instead, it inserts one routing layer: `TOOL_HANDLERS`. The model still emits a tool name and inputs; the loop still executes and writes back results. The only new behavior is a lookup from tool name to handler. That keeps tool growth local to the tool layer instead of leaking routing logic into the loop.",
+      "alternatives": "An if/elif chain works for two tools, but it scales poorly and tangles routing logic with loop logic. A dispatch map keeps those concerns separate from the start.",
       "zh": {
-        "title": "模型本身就是代理",
-        "description": "核心 agent 循环极其简单：不断调用 LLM，如果返回 tool_use 块就执行并回传结果，如果只返回文本就停止。没有路由器，没有决策树，没有工作流引擎。模型自己决定做什么、何时停止、如何从错误中恢复。代码只是连接模型和工具的管道。这是一种设计哲学：agent 行为从模型中涌现，而非由框架定义。"
+        "title": "Dispatch map 让工具增长而不改坏主循环",
+        "description": "s02 并没有改动 s01 的主循环形状，它只补进了一层 `TOOL_HANDLERS`。模型仍然给出工具名和输入，循环仍然执行工具并把结果写回。新增的只是一次“按工具名查 handler”的路由。这样工具的增长就被限制在工具层里，不会把分发逻辑重新塞回主循环。"
       },
       "ja": {
-        "title": "モデルそのものがエージェント",
-        "description": "コアのエージェントループは極めてシンプルです：LLM を呼び出し続け、tool_use ブロックが返されればそれを実行して結果をフィードバックし、テキストのみが返されれば停止します。ルーターも決定木もワークフローエンジンもありません。モデル自体が何をすべきか、いつ停止するか、エラーからどう回復するかを決定します。コードはモデルとツールを接続する配管に過ぎません。これは設計思想です：エージェントの振る舞いはフレームワークではなくモデルから創発するものです。"
+        "title": "dispatch map がループを保ったままツールを増やせるようにする",
+        "description": "s02 は s01 の loop 形状を変えません。代わりに `TOOL_HANDLERS` という1つの routing layer を挿入します。model は引き続き tool name と input を出し、loop は引き続き実行して結果を書き戻します。新しく増えたのは tool name から handler への lookup だけです。これによりツールの成長は tool layer に留まり、routing logic が loop 自体へ漏れません。"
       }
     },
     {
-      "id": "explicit-tool-schemas",
-      "title": "JSON Schemas for Every Tool",
-      "description": "Each tool defines a strict JSON schema for its input parameters. For example, edit_file requires old_string and new_string as exact strings, not regex patterns. This eliminates an entire class of bugs: the model can't pass malformed input because the API validates against the schema before execution. It also makes the model's intent unambiguous -- when it calls edit_file with specific strings, there's no parsing ambiguity about what it wants to change.",
-      "alternatives": "Some agent systems let the model output free-form text that gets parsed with regex or heuristics (e.g., extracting code from markdown blocks). This is fragile -- the model might format output slightly differently and break the parser. JSON schemas trade flexibility for reliability.",
+      "id": "normalize-before-api",
+      "title": "Internal Messages and API Messages Should Be Kept Separate",
+      "description": "As the system grows, the internal `messages` list starts carrying state that the model API cannot accept directly. s02 introduces `normalize_messages()` as the first cleanup boundary: strip internal metadata, make sure orphaned `tool_use` blocks get placeholder `tool_result`s, and merge consecutive same-role messages before sending. This keeps the internal state useful without forcing it to always match the wire format exactly.",
+      "alternatives": "You could try to keep the internal message list identical to the API payload at all times, but that becomes brittle once cancellation, compaction, or internal bookkeeping appear. A normalization step is a cleaner boundary.",
       "zh": {
-        "title": "每个工具都有 JSON Schema",
-        "description": "每个工具都为输入参数定义了严格的 JSON schema。例如，edit_file 要求 old_string 和 new_string 是精确的字符串，而非正则表达式。这消除了一整类错误：模型无法传递格式错误的输入，因为 API 会在执行前校验 schema。这也使模型的意图变得明确——当它用特定字符串调用 edit_file 时，不存在关于它想修改什么的解析歧义。"
+        "title": "内部消息和 API 消息应该分层处理",
+        "description": "系统一旦开始长复杂度，内部 `messages` 列表就不一定还能原样发给模型 API。s02 引入 `normalize_messages()`，把它作为第一条整理边界：去掉内部字段、给缺失配对的 `tool_use` 补占位 `tool_result`、合并连续同角色消息。这样内部状态可以继续为系统服务，而发给 API 的版本仍然保持协议兼容。"
       },
       "ja": {
-        "title": "全ツールに JSON Schema を定義",
-        "description": "各ツールは入力パラメータに対して厳密な JSON Schema を定義しています。例えば edit_file は old_string と new_string を正確な文字列として要求し、正規表現は使いません。これにより一連のバグを排除できます：API がスキーマに対して実行前にバリデーションを行うため、モデルは不正な入力を渡せません。モデルの意図も明確になります――特定の文字列で edit_file を呼び出す際、何を変更したいかについて解析の曖昧さがありません。"
+        "title": "内部 message と API 用 message は分けて扱うべきだ",
+        "description": "system が複雑になると、内部 `messages` はそのまま model API に送れなくなります。s02 の `normalize_messages()` は最初の整形境界です。内部メタデータを削り、対応のない `tool_use` には占位 `tool_result` を補い、同じ role の連続 message を送信前にまとめます。これで内部状態は system に役立つ形を保ちつつ、API に渡す形は常に整えられます。"
       }
     }
   ]

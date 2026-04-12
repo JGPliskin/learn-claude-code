@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd"
+    },
+    "humanizer-cn": {
+      "source": "z0gsh1u/oh-my-writing-skill",
+      "sourceType": "github",
+      "computedHash": "4ef1a24f2a2c9951c4fabdbed0bf07456afb9f846a3301040513dd2b8121134f"
+    }
+  }
+}

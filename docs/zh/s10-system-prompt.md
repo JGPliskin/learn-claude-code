@@ -15,7 +15,7 @@
 - 工具列表会变
 - skills 会变
 - memory 会变
-- 当前目录、日期、模式会变
+- 当前目录、日期、模型、平台信息会变
 - 某些提醒只在这一轮有效，不该永远塞进系统说明
 
 所以到了这个阶段，system prompt 不能再当成一块硬编码文本。
@@ -123,11 +123,12 @@ class SystemPromptBuilder:
     def build(self) -> str:
         parts = []
         parts.append(self._build_core())
-        parts.append(self._build_tools())
-        parts.append(self._build_skills())
-        parts.append(self._build_memory())
+        parts.append(self._build_tool_listing())
+        parts.append(self._build_skill_listing())
+        parts.append(self._build_memory_section())
         parts.append(self._build_claude_md())
-        parts.append(self._build_dynamic())
+        parts.append(DYNAMIC_BOUNDARY)
+        parts.append(self._build_dynamic_context())
         return "\n\n".join(p for p in parts if p)
 ```
 
@@ -137,8 +138,8 @@ class SystemPromptBuilder:
 
 例如：
 
-- `_build_tools()` 只负责把工具说明生成出来
-- `_build_memory()` 只负责拿 memory
+- `_build_tool_listing()` 只负责把工具说明生成出来
+- `_build_memory_section()` 只负责拿 memory
 - `_build_claude_md()` 只负责读指令文件
 
 这样每一段的职责就很清楚。
@@ -189,7 +190,7 @@ system reminder 适合放：
 - date
 - cwd
 - model
-- current mode
+- platform
 ```
 
 如果你还想再清楚一点，可以加一个边界标记：
@@ -210,9 +211,9 @@ system reminder 适合放：
 
 教学仓里，最容易理解的链条是：
 
-1. 用户全局级
-2. 项目根目录级
-3. 当前子目录级
+1. 用户全局级 `~/.claude/CLAUDE.md`
+2. 项目根目录级 `<project>/CLAUDE.md`
+3. 当前子目录级（如果 cwd 比项目根更深）
 
 然后全部拼进去，而不是互相覆盖。
 
@@ -279,7 +280,7 @@ system reminder 适合放：
 - “为什么 system prompt 不是全部输入？”
 - “reminder 和长期规则到底差在哪？”
 
-建议继续看：
+建议再看：
 
 - [`s10a-message-prompt-pipeline.md`](./s10a-message-prompt-pipeline.md)
 - [`entity-map.md`](./entity-map.md)
@@ -290,7 +291,7 @@ system reminder 适合放：
 
 - `s05` skills 会汇进来
 - `s09` memory 会汇进来
-- `s07` 的当前模式也可能汇进来
+- `s07` 的控制面思路会影响你怎么理解稳定规则和动态提醒的边界
 - `s19` MCP 以后也可能给 prompt 增加说明
 
 所以 `s10` 的价值不是“新加一个功能”，  
@@ -305,4 +306,4 @@ system reminder 适合放：
 
 ---
 
-**一句话记住：system prompt 的关键不是“写一段很长的话”，而是“把不同来源的信息按清晰边界组装起来”。**
+**一句话记住：system prompt 的关键不是“写一段很长的话”，而是“按固定顺序把 core、tools、skills、memory、CLAUDE.md 和动态上下文组装起来”。**

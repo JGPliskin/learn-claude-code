@@ -2,7 +2,7 @@
 
 `s00 > s01 > s02 > s03 > s04 > s05 > s06 > s07 > s08 > s09 > s10 > s11 > s12 > s13 > [ s14 ] > s15 > s16 > s17 > s18 > s19`
 
-> *如果后台任务解决的是“稍后回来拿结果”，那么定时调度解决的是“将来某个时间再开始做事”。*
+> *如果后台任务解决的是“稍后回来拿结果”，那定时调度解决的就是“将来某个时间再开始做事”。*
 
 ## 这一章要解决什么问题
 
@@ -10,7 +10,7 @@
 
 但后台任务默认还是“现在就启动”。
 
-很多真实需求并不是现在做，而是：
+很多真实需求并不是现在就做，而是：
 
 - 每天晚上跑一次测试
 - 每周一早上生成报告
@@ -78,15 +78,15 @@
 它们之间的关系是：
 
 ```text
-schedule_create(...)
+cron_create(...)
   ->
-把记录写到列表或文件里
+把记录写到内存列表或 `.claude/scheduled_tasks.json`
   ->
-后台检查器每分钟看一次“现在是否匹配”
+后台检查线程持续看时间变化，并在每个新分钟检查“现在是否匹配”
   ->
-如果匹配，就把 prompt 放进通知队列
+如果匹配，就把 scheduled prompt 放进通知队列
   ->
-主循环下一轮把它当成新的用户消息喂给模型
+主循环在下一次模型调用前把它当成新的用户消息喂给模型
 ```
 
 这条链路很重要。
@@ -106,8 +106,8 @@ schedule = {
     "prompt": "Run the weekly status report.",
     "recurring": True,
     "durable": True,
-    "created_at": 1710000000.0,
-    "last_fired_at": None,
+    "createdAt": 1710000000.0,
+    "last_fired": None,
 }
 ```
 
@@ -118,17 +118,15 @@ schedule = {
 - `prompt`：到点后要注入主循环的提示
 - `recurring`：是不是反复触发
 - `durable`：是否落盘保存
-- `created_at`：创建时间
-- `last_fired_at`：上次触发时间
+- `createdAt`：创建时间
+- `last_fired`：上次触发时间
 
 ### 2. 调度通知
 
+教学版真正入队的是一条轻量消息，例如：
+
 ```python
-{
-    "type": "scheduled_prompt",
-    "schedule_id": "job_001",
-    "prompt": "Run the weekly status report.",
-}
+"[Scheduled task job_001]: Run the weekly status report."
 ```
 
 ### 3. 检查周期
@@ -142,14 +140,14 @@ schedule = {
 ### 第一步：允许创建一条调度记录
 
 ```python
-def create(self, cron_expr: str, prompt: str, recurring: bool = True):
+def create(self, cron_expr: str, prompt: str, recurring: bool = True, durable: bool = False):
     job = {
         "id": new_id(),
         "cron": cron_expr,
         "prompt": prompt,
         "recurring": recurring,
-        "created_at": time.time(),
-        "last_fired_at": None,
+        "durable": durable,
+        "createdAt": time.time(),
     }
     self.jobs.append(job)
     return job
@@ -161,11 +159,12 @@ def create(self, cron_expr: str, prompt: str, recurring: bool = True):
 def check_loop(self):
     while True:
         now = datetime.now()
-        self.check_jobs(now)
-        time.sleep(60)
+        if minute_changed(now):
+            self.check_jobs(now)
+        time.sleep(1)
 ```
 
-最小教学版先每分钟检查一次就足够。
+教学版在后台每秒醒一次，但只会在“进入新分钟”时真正做一次匹配，避免同一分钟重复触发。
 
 ### 第三步：时间到了就发通知
 
@@ -173,22 +172,20 @@ def check_loop(self):
 def check_jobs(self, now):
     for job in self.jobs:
         if cron_matches(job["cron"], now):
-            self.queue.put({
-                "type": "scheduled_prompt",
-                "schedule_id": job["id"],
-                "prompt": job["prompt"],
-            })
-            job["last_fired_at"] = now.timestamp()
+            self.queue.put(
+                f"[Scheduled task {job['id']}]: {job['prompt']}"
+            )
+            job["last_fired"] = now.timestamp()
 ```
 
 ### 第四步：主循环像处理后台通知一样处理定时通知
 
 ```python
-notifications = scheduler.drain()
-for item in notifications:
+notifications = scheduler.drain_notifications()
+for note in notifications:
     messages.append({
         "role": "user",
-        "content": f"[scheduled:{item['schedule_id']}] {item['prompt']}",
+        "content": note,
     })
 ```
 
@@ -219,7 +216,7 @@ for item in notifications:
 
 **调度记录如何进入通知队列，又如何回到主循环。**
 
-### 2. 没有 `last_fired_at`
+### 2. 没有 `last_fired`
 
 没有这个字段，系统很容易在短时间内重复触发同一条任务。
 

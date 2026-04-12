@@ -1,20 +1,20 @@
 # Glossary (术语表)
 
-> 这份术语表只收录本仓库主线里最重要、最容易让初学者卡住的词。  
-> 如果某个词你看着眼熟但说不清它到底是什么，先回这里。
+> 这份术语表只收录这个仓库主线里最重要、也最容易让初学者卡住的词。
+> 如果某个词你看着眼熟，却一下说不清它到底是什么，就先回这里。
 
 ## 推荐联读
 
-如果你不是单纯查词，而是已经开始分不清“这些词分别活在哪一层”，建议按这个顺序一起看：
+如果你不是单纯查词，而是已经开始分不清“这些词各自活在哪一层”，建议按这个顺序一起看：
 
-- 先看 [`entity-map.md`](./entity-map.md)：搞清每个实体属于哪一层。
-- 再看 [`data-structures.md`](./data-structures.md)：搞清这些词真正落成什么状态结构。
-- 如果你卡在“任务”这个词上，再看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
-- 如果你卡在 MCP 不只等于 tools，再看 [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)。
+- 先看 [`entity-map.md`](./entity-map.md)：看清每个实体属于哪一层。
+- 再看 [`data-structures.md`](./data-structures.md)：看清这些词落到代码里时，状态结构到底长什么样。
+- 如果你总在“任务”这个词上混淆，再看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
+- 如果你总在 “MCP 不只等于 tools” 这件事上混淆，再看 [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)。
 
 ## Agent
 
-在这套仓库里，`agent` 指的是：  
+在这个仓库里，`agent` 指的是：
 **一个能根据输入做判断，并且会调用工具去完成任务的模型。**
 
 你可以简单理解成：
@@ -24,7 +24,7 @@
 
 ## Harness
 
-`harness` 可以理解成“给 agent 准备好的工作台”。
+`harness` 可以把它理解成“给 agent 准备好的工作台”。
 
 它包括：
 
@@ -35,7 +35,7 @@
 - 记忆
 - 任务系统
 
-模型本身不是 harness。  
+模型本身不是 harness，
 harness 也不是模型。
 
 ## Agent Loop
@@ -48,7 +48,7 @@ harness 也不是模型。
 4. 把工具结果写回上下文
 5. 再继续下一轮
 
-没有这条循环，就没有 agent 系统。
+没有这条循环，就谈不上 agent 系统。
 
 ## Message / Messages
 
@@ -76,7 +76,7 @@ harness 也不是模型。
 - 搜索文本
 
 模型并不直接执行系统命令。  
-模型只是说“我要调哪个工具、传什么参数”，真正执行的是你的代码。
+它只是在说“我要调哪个工具、传什么参数”，真正执行的是你的代码。
 
 ## Tool Schema
 
@@ -89,7 +89,7 @@ harness 也不是模型。
 - 需要哪些参数
 - 参数是什么类型
 
-可以把它想成“工具使用说明书”。
+你可以把它想成“工具使用说明书”。
 
 ## Dispatch Map
 
@@ -103,7 +103,7 @@ harness 也不是模型。
 }
 ```
 
-意思是：
+意思就是：
 
 - 模型说要调用 `read_file`
 - 代码就去表里找到 `read_file_handler`
@@ -133,7 +133,7 @@ harness 也不是模型。
 - tool_result
 
 上下文不是永久记忆。  
-上下文是“这一轮工作时当前摆在桌上的东西”。
+它更像是“这一轮工作时，当前摆在桌上的东西”。
 
 ## Compact / Compaction
 
@@ -141,7 +141,7 @@ harness 也不是模型。
 
 因为对话越长，模型能看到的历史就越多，成本和混乱也会一起增加。
 
-压缩的目标不是“删除有用信息”，而是：
+压缩的目标不是“删掉有用信息”，而是：
 
 - 保留真正关键的内容
 - 去掉重复和噪声
@@ -151,13 +151,13 @@ harness 也不是模型。
 
 `subagent` 是从当前 agent 派生出来的一个子任务执行者。
 
-它最重要的价值是：
+它最重要的价值在于：
 
 **把一个大任务放到独立上下文里处理，避免污染父上下文。**
 
 ## Fork
 
-`fork` 在本仓库语境里，指一种子 agent 启动方式：
+`fork` 在这个仓库的语境里，指一种子 agent 的启动方式：
 
 - 不是从空白上下文开始
 - 而是先继承父 agent 的已有上下文
@@ -166,7 +166,7 @@ harness 也不是模型。
 
 ## Permission
 
-`permission` 就是“这个工具调用能不能执行”。
+`permission` 说白了就是“这个工具调用到底能不能执行”。
 
 一个好的权限系统通常要回答三件事：
 
@@ -283,7 +283,7 @@ harness 也不是模型。
 - 工具不必都写死在主程序里
 - 可以通过统一协议接入外部能力
 
-如果你已经知道“能接外部工具”，但开始分不清 server、connection、tool、resource、prompt 这些层，继续看：
+如果你已经知道“能接外部工具”，但开始分不清 server、connection、tool、resource、prompt 这些层，再看：
 
 - [`data-structures.md`](./data-structures.md)
 - [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)

@@ -1,0 +1,61 @@
+{
+  "version": "s19",
+  "decisions": [
+    {
+      "id": "mcp-stdio",
+      "title": "MCP Uses STDIO for External Server Communication",
+      "description": "In the teaching harness, each MCP server is just an external subprocess speaking JSON over stdio. The client starts it, performs a minimal initialize handshake, and then lists tools or calls them through the same connection.",
+      "alternatives": "HTTP or WebSockets would work but add network complexity. STDIO is the simplest reliable transport for local external servers.",
+      "zh": {
+        "title": "MCP 使用 STDIO 与外部服务器通信",
+        "description": "在教学 harness 里，每个 MCP server 都只是一个走 stdio 的外部子进程。client 先把它拉起，做最小 initialize 握手，再通过同一条连接去 `list_tools` 和 `call_tool`。"
+      },
+      "ja": {
+        "title": "MCPはSTDIOを使用して外部サーバーと通信",
+        "description": "MCPサーバーはstdio（標準入出力）を介してエージェントと通信します。エージェントはサーバーをサブプロセスとして起動し、stdinとstdout経由でJSONメッセージを送受信します。"
+      }
+    },
+    {
+      "id": "tool-name-normalization",
+      "title": "MCP Tools Get a Prefix to Avoid Collisions",
+      "description": "When an MCP server exposes a tool named 'query', the agent router normalizes it to 'mcp__servername__query'. This prevents external tools from colliding with native tools that might have the same name. The prefix makes the origin explicit and the routing predictable.",
+      "alternatives": "Without normalization, tool name collisions would require manual disambiguation or careful namespace management.",
+      "zh": {
+        "title": "MCP 工具加前缀避免命名冲突",
+        "description": "当 MCP 服务器暴露名为 'query' 的工具时，agent 路由器会把它统一命名成 'mcp__servername__query'。这能防止外部工具与同名原生工具冲突。前缀让来源明确，也让路由更可预测。"
+      },
+      "ja": {
+        "title": "MCP tool には衝突を避けるための prefix を付ける",
+        "description": "MCP server が `query` という名前の tool を公開した場合、agent router はそれを `mcp__servername__query` に正規化します。これにより、同名の native tool と衝突せず、どこから来た tool なのかも一目で分かります。"
+      }
+    },
+    {
+      "id": "unified-router",
+      "title": "Native and MCP Tools Share the Same Router",
+      "description": "The tool router dispatches calls to native Python handlers and external MCP servers through the same code path. This means adding an MCP server doesn't require changing the core loop -- the router handles both transparently. The agent calls tools the same way regardless of origin.",
+      "alternatives": "Separate routing logic for external tools would duplicate code and make the system less uniform.",
+      "zh": {
+        "title": "原生和 MCP 工具共享同一路由器",
+        "description": "工具路由器通过相同代码路径将调用分发给原生 Python handler 和外部 MCP 服务器。这意味着添加 MCP 服务器不需要更改核心循环——路由器透明处理两者。无论来源如何，agent 调用工具的方式相同。"
+      },
+      "ja": {
+        "title": "native tool と MCP tool は同じ router を共有する",
+        "description": "tool router は native Python handler と外部 MCP server への呼び出しを同じ code path で dispatch します。だから MCP server を追加しても core loop を書き換える必要がありません。"
+      }
+    },
+    {
+      "id": "plugin-manifest",
+      "title": "External Capabilities Still Pass Through the Same Permission Gate",
+      "description": "MCP tools do not bypass the native control plane. Before execution, the harness normalizes native and MCP tool calls into capability intents, runs the same permission check, and only then dispatches to the local handler or external server.",
+      "alternatives": "Letting external tools skip shared permission checks feels convenient, but it opens a side door around the control plane and makes the system harder to reason about safely.",
+      "zh": {
+        "title": "外部能力也必须经过同一条权限闸门",
+        "description": "MCP 工具不会绕开原生控制面。执行前，harness 会先把原生工具和 MCP 工具统一规范成 capability intent，走同一套 permission check，然后才决定分发给本地 handler 还是外部 server。"
+      },
+      "ja": {
+        "title": "外部 capability も同じ permission gate を通す",
+        "description": "MCP tool は native control plane を迂回しません。実行前に harness は native と MCP の tool call を同じ capability intent に正規化し、同じ permission check を通してから local handler か外部 server へ dispatch します。"
+      }
+    }
+  ]
+}

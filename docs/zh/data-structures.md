@@ -1,6 +1,6 @@
 # Core Data Structures (核心数据结构总表)
 
-> 学习 agent，最容易迷路的地方不是功能太多，而是不知道“状态到底放在哪”。这份文档把主线章节和桥接章节里反复出现的关键数据结构集中列出来，方便你把整套系统看成一张图。
+> 学习 agent 时，最容易迷路的地方不是功能太多，而是不知道“状态到底放在哪”。这篇文档把主线章节和桥接章节里反复出现的关键数据结构集中列出来，方便你把整套系统看成一张图。
 
 ## 推荐联读
 
@@ -8,8 +8,8 @@
 
 - 先不懂词，就回 [`glossary.md`](./glossary.md)。
 - 先不懂边界，就回 [`entity-map.md`](./entity-map.md)。
-- 如果卡在 `TaskRecord` 和 `RuntimeTaskState`，继续看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
-- 如果卡在 MCP 为什么还有 resource / prompt / elicitation，继续看 [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)。
+- 如果总在 `TaskRecord` 和 `RuntimeTaskState` 之间混淆，再看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
+- 如果总在 “MCP 为什么还有 resource / prompt / elicitation” 这件事上混淆，再看 [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)。
 
 ## 先记住两个总原则
 
@@ -19,7 +19,7 @@
 - `turn_count`、`transition`、`pending_classifier_check`，属于流程状态。
 
 很多初学者会把这两类状态混在一起。  
-一混，后面就很难看懂为什么一个结构完整的系统会需要控制平面。
+一旦混起来，后面就很难看懂为什么一个结构完整的系统会需要控制平面。
 
 ### 原则 2：区分“持久状态”和“运行时状态”
 
@@ -56,7 +56,7 @@ message = {
 
 ### NormalizedMessage
 
-作用：把不同来源的消息整理成统一、稳定、可送给模型 API 的消息格式。
+作用：把不同来源的消息整理成统一、稳定、可以送给模型 API 的消息格式。
 
 最小形状：
 
@@ -69,7 +69,7 @@ message = {
 }
 ```
 
-它和普通 `Message` 的区别是：
+它和普通 `Message` 的区别在于：
 
 - `Message` 偏“系统内部记录”
 - `NormalizedMessage` 偏“准备发给模型之前的统一输入”
@@ -112,7 +112,7 @@ block = {
 }
 ```
 
-你可以把它理解成：
+你可以把它理解为：
 
 - `text`：这一段提示词正文
 - `cache_scope`：这一段是否可以复用缓存
@@ -162,7 +162,7 @@ params = {
 }
 ```
 
-它的重要点在于：
+这里最关键的是：
 
 - 这是“本次 query 的入口输入”
 - 它和循环内部不断变化的状态，不是同一层
@@ -191,10 +191,10 @@ state = {
 }
 ```
 
-这类字段的共同特点是：
+这类字段有个共同特点：
 
 - 它们不是对话内容
-- 它们是“这一轮该怎么继续”的控制状态
+- 它们是在管“这一轮接下来该怎么继续”的控制状态
 
 相关章节：
 

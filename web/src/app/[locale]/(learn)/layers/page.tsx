@@ -105,12 +105,12 @@ const LAYER_CHECKPOINT_TEXT = {
     ja: "段階の収束ポイント",
   },
   body: {
-    zh: "这一层不是读完最后一章就立刻往后冲。更稳的顺序是：先从入口重新走一遍，自己手搓到收口，再进入下一层。",
+    zh: "这一层不是读完最后一章就立刻往后冲。更稳的顺序是：先从入口重新走一遍，自己动手做到收口，再进下一层。",
     en: "Do not sprint past the last chapter of this layer. The steadier order is: reopen the entry point, rebuild the layer by hand, then enter the next one.",
     ja: "この層の最後の章を読んだら、そのまま先へ走るのではありません。入口へ戻り、この層を自分で作り直してから次へ進む方が安定します。",
   },
   rebuild: {
-    zh: "这一层现在应该能自己做出的东西",
+    zh: "这一层现在应该能自己做出来的东西",
     en: "What You Should Now Be Able To Rebuild",
     ja: "この層で今なら自分で作り直せるべきもの",
   },
@@ -186,7 +186,7 @@ export default function LayersPage() {
         ja: "`s01-s06` を読む前に、主ループ・tool 入口・データ構造境界を先に安定させる",
       }),
       body: pickText(locale, {
-        zh: "前六章最容易被低估的，不是某个功能点，而是这条最小闭环到底怎样成立：用户输入怎么进入、工具结果怎么回写、状态容器到底有哪些。",
+        zh: "前六章最容易被低估的，不是某个功能点，而是这条最小闭环到底怎么成立：用户输入怎么进来、工具结果怎么回写、状态容器到底有哪些。",
         en: "The first six chapters are not mainly about isolated features. They are about how the minimal loop truly forms: how user input enters, how tool results write back, and which state containers exist.",
         ja: "最初の6章で大事なのは個別機能ではなく、最小ループがどう成立するかです。ユーザー入力がどう入り、ツール結果がどう戻り、どんな状態容器があるかを先に押さえます。",
       }),
@@ -205,7 +205,7 @@ export default function LayersPage() {
         ja: "`s07-s11` を読む前に、制御面・入力組み立て・継続理由を分けておく",
       }),
       body: pickText(locale, {
-        zh: "加固阶段最容易混的，不是权限、hook、memory 哪个更复杂，而是这些机制都在“控制系统如何继续推进”这一层相遇了。",
+        zh: "加固阶段最容易混的，不是权限、hook、memory 哪个更复杂，而是这些机制都在“系统怎么继续往前推”这一层碰到了一起。",
         en: "The hardening stage gets confusing not because one feature is harder than another, but because permissions, hooks, memory, prompts, and recovery all meet at the control plane.",
         ja: "強化段階で混ざりやすいのは個別機能の難しさではなく、権限・hook・memory・prompt・recovery がすべて制御面で交わる点です。",
       }),
@@ -224,7 +224,7 @@ export default function LayersPage() {
         ja: "`s12-s14` を読む前に、goal・execution slot・schedule trigger を分けておく",
       }),
       body: pickText(locale, {
-        zh: "任务运行时最容易让人混的，不是某个函数，而是 task、runtime task、notification、schedule 这几层对象同时出现时，各自到底管什么。",
+        zh: "任务运行时最容易让人混的，不是某个函数，而是 task、runtime task、notification、schedule 这几层对象同时出现时，各自到底在管什么。",
         en: "The runtime chapters get confusing not because of one function, but because task goals, runtime tasks, notifications, and schedules begin to coexist and need clean boundaries.",
         ja: "実行段階で難しくなるのは個別関数ではなく、作業目標・実行タスク・通知・スケジュールが同時に現れ、それぞれの境界を保つ必要がある点です。",
       }),
@@ -243,7 +243,7 @@ export default function LayersPage() {
         ja: "`s15-s19` を読む前に、まずこの橋渡し資料を手元に置く",
       }),
       body: pickText(locale, {
-        zh: "后五章最容易混的是队友、协议请求、任务、运行时槽位、worktree 车道，以及最后接进来的外部能力层。这几份文档就是专门用来反复校正这段心智模型的。",
+        zh: "后五章最容易混的是队友、协议请求、任务、运行时槽位、worktree 车道，以及最后接进来的外部能力层。这几份文档就是专门拿来反复校正这段心智模型的。",
         en: "The last five chapters are where teammates, protocol requests, tasks, runtime slots, worktree lanes, and finally external capability layers start to blur together. These bridge docs are meant to keep that model clean.",
         ja: "最後の5章では、チームメイト・プロトコル要求・タスク・実行スロット・worktree レーン、そして最後に入ってくる外部能力層の境界が混ざりやすくなります。ここに並べた資料は、その学習モデルを何度でも補正するためのものです。",
       }),

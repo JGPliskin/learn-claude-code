@@ -8,7 +8,7 @@
       "alternatives": "We could have started with a richer toolset (file I/O, HTTP, database), but that would obscure the core insight: an LLM with a shell is already a general-purpose agent. Starting minimal also makes it obvious what each subsequent version actually adds.",
       "zh": {
         "title": "为什么仅靠 Bash 就够了",
-        "description": "Bash 能读写文件、运行任意程序、在进程间传递数据、管理文件系统。任何额外的工具（read_file、write_file 等）都只是 bash 已有能力的子集。增加工具并不会解锁新能力，只会增加模型需要理解的接口。模型只需学习一个工具的 schema，实现代码不超过 100 行。这就是最小可行 agent：一个工具，一个循环。"
+        "description": "Bash 能读写文件、运行任意程序、在进程间传递数据，也能管理文件系统。额外再加的那些工具（read_file、write_file 等），本质上都只是 bash 已有能力的子集。工具加得越多，不会多出新能力，只会让模型多记一层接口。模型只需要学一个工具 schema，实现代码也能控制在 100 行以内。这就是最小可行 agent：一个工具，一个循环。"
       },
       "ja": {
         "title": "Bash だけで十分な理由",
@@ -17,30 +17,30 @@
     },
     {
       "id": "process-as-subagent",
-      "title": "Recursive Process Spawning as Subagent Mechanism",
-      "description": "When the agent runs `python v0.py \"subtask\"`, it spawns a completely new process with a fresh LLM context. This child process is effectively a subagent: it has its own system prompt, its own conversation history, and its own task focus. When it finishes, the parent gets the stdout result. This is subagent delegation without any framework -- just Unix process semantics. Each child process naturally isolates concerns because it literally cannot see the parent's context.",
-      "alternatives": "A framework-level subagent system (like v3's Task tool) gives more control over what tools the subagent can access and how results are returned. But at v0, the point is to show that process spawning is the most primitive form of agent delegation -- no shared memory, no message passing, just stdin/stdout.",
+      "title": "Write-Back Turns Tool Output into Agent Memory",
+      "description": "A tool call only becomes useful when its result goes back into `messages` as a `tool_result` block. Printing shell output to the terminal is not enough: the model must see the real result inside the next turn's conversation history. This write-back step is the core boundary between a chatbot that suggests actions and an agent that can keep working from real observations.",
+      "alternatives": "You could let a human read tool output and tell the model what happened, but that puts a person back into the loop. Automatic write-back is what lets the system continue from actual execution state.",
       "zh": {
-        "title": "用递归进程创建实现子代理机制",
-        "description": "当 agent 执行 `python v0.py \"subtask\"` 时，它会创建一个全新的进程，拥有全新的 LLM 上下文。这个子进程实际上就是一个子代理：有自己的系统提示词、对话历史和任务焦点。子进程完成后，父进程通过 stdout 获取结果。这就是不依赖任何框架的子代理委派——纯粹的 Unix 进程语义。每个子进程天然隔离关注点，因为它根本看不到父进程的上下文。"
+        "title": "写回步骤把工具输出变成 agent 的工作记忆",
+        "description": "工具调用只有在结果以 `tool_result` 的形式写回 `messages` 时才真正有用。只把 shell 输出打印到终端还不够；模型必须在下一轮的对话历史里看到真实结果。写回步骤正是聊天机器人和真正 agent 的分界线：前者只会建议动作，后者能根据真实观察继续工作。"
       },
       "ja": {
-        "title": "再帰プロセス生成によるサブエージェント機構",
-        "description": "エージェントが `python v0.py \"subtask\"` を実行すると、新しい LLM コンテキストを持つ完全に新しいプロセスが生成されます。この子プロセスは事実上サブエージェントです：独自のシステムプロンプト、会話履歴、タスクフォーカスを持ちます。完了すると、親プロセスは stdout で結果を受け取ります。これはフレームワークなしのサブエージェント委任です——共有メモリもメッセージパッシングもなく、stdin/stdout だけです。各子プロセスは親のコンテキストを参照できないため、関心の分離が自然に実現されます。"
+        "title": "write-back が tool 出力を agent の作業記憶に変える",
+        "description": "tool call は、その結果が `tool_result` として `messages` に戻って初めて意味を持ちます。shell 出力を端末に表示するだけでは足りません。model は次の turn の会話履歴の中で実際の結果を見る必要があります。この write-back こそが、行動を提案するだけの chatbot と、実観測をもとに作業を続けられる agent を分ける核心です。"
       }
     },
     {
       "id": "model-drives-everything",
-      "title": "No Planning Framework -- The Model Decides",
-      "description": "There is no planner, no task queue, no state machine. The system prompt tells the model how to approach problems, and the model decides what bash command to run next based on the conversation so far. This is intentional: at this level, adding a planning layer would be premature abstraction. The model's chain-of-thought IS the plan. The agent loop just keeps asking the model what to do until it stops requesting tools.",
-      "alternatives": "Later versions (v2) add explicit planning via TodoWrite. But v0 proves that implicit planning through the model's reasoning is sufficient for many tasks. The planning framework only becomes necessary when you need external visibility into the agent's intentions.",
+      "title": "Even the Smallest Loop Should Keep State Explicit",
+      "description": "The loop in s01 stays tiny, but it still benefits from an explicit `LoopState`: message history, turn count, and why the loop continues. That keeps later growth legible. Instead of scattering control across ad hoc local variables, the chapter introduces one small state object that later chapters can extend without changing the loop's shape.",
+      "alternatives": "You could keep everything in loose variables in the first version, but later additions such as recovery, compaction, and background work become much harder to explain. A tiny explicit state object costs little and preserves the teaching line.",
       "zh": {
-        "title": "没有规划框架——由模型自行决策",
-        "description": "没有规划器，没有任务队列，没有状态机。系统提示词告诉模型如何处理问题，模型根据对话历史决定下一步执行什么 bash 命令。这是有意为之的：在这个层级，添加规划层属于过早抽象。模型的思维链本身就是计划。agent 循环只是不断询问模型下一步做什么，直到模型不再请求工具为止。"
+        "title": "最小循环也应该把状态显式收拢出来",
+        "description": "s01 的循环虽然很小，但仍然值得保留一份显式 `LoopState`：消息历史、轮次计数，以及为什么继续下一轮。这样后面的增长路径才清楚。与其把控制状态散落在临时局部变量里，不如一开始就收成一个小状态对象，后续章节扩展起来也不会改坏主循环形状。"
       },
       "ja": {
-        "title": "計画フレームワークなし——モデルが全てを決定",
-        "description": "プランナーもタスクキューも状態マシンもありません。システムプロンプトがモデルに問題の取り組み方を伝え、モデルがこれまでの会話に基づいて次に実行する bash コマンドを決定します。これは意図的な設計です：このレベルでは計画レイヤーの追加は時期尚早な抽象化です。モデルの思考の連鎖そのものが計画です。エージェントループはモデルがツールの呼び出しを止めるまで、次の行動を問い続けるだけです。"
+        "title": "最小ループでも状態は明示しておくべきだ",
+        "description": "s01 の loop は小さいままですが、それでも明示的な `LoopState` を持つ価値があります。message history、turn count、そしてなぜ次の turn へ続くのか。この最小状態を先にまとめておくことで、後の章が伸びても筋が見えたままになります。制御状態を場当たり的な局所変数へ散らすより、小さくても1つの状態オブジェクトに集める方が教えやすく、拡張もしやすくなります。"
       }
     }
   ]

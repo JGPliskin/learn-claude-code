@@ -1,56 +1,56 @@
 {
   "version": "s08",
-  "title": "Background Tasks",
-  "description": "Agent executes long-running tasks in background threads",
+  "title": "Hook System",
+  "description": "Agent executes tools while external hooks observe, block, or annotate",
   "steps": [
     {
+      "type": "system_event",
+      "content": "[hook:SessionStart] Agent session started",
+      "annotation": "SessionStart hook fires before the loop begins"
+    },
+    {
       "type": "user_message",
-      "content": "Run the test suite and while it's running, fix the linting errors",
-      "annotation": "Two tasks that can run concurrently"
-    },
-    {
-      "type": "assistant_text",
-      "content": "I'll start the tests in the background and fix linting in parallel.",
-      "annotation": "Agent recognizes opportunity for concurrent execution"
+      "content": "List the files in the directory",
+      "annotation": "User requests an action"
     },
     {
       "type": "tool_call",
-      "content": "pytest tests/ -v --timeout=300",
-      "toolName": "background_task",
-      "annotation": "BackgroundManager spawns a thread for long-running test suite"
+      "content": "ls -l",
+      "toolName": "bash",
+      "annotation": "Model decides to use bash"
     },
     {
       "type": "system_event",
-      "content": "[BackgroundManager] Thread spawned: task_001\nRunning: pytest tests/ -v --timeout=300\nStatus: in_progress",
-      "annotation": "Thread is running independently -- main loop continues"
+      "content": "[hook:PreToolUse] Auditing bash command",
+      "annotation": "PreToolUse hook observes the bash call before execution"
     },
     {
       "type": "tool_result",
-      "content": "Background task started: task_001",
-      "toolName": "background_task",
-      "annotation": "Control returns immediately to the agent"
+      "content": "total 42\n-rw-r--r-- 1 user user 1024 Jan 1 12:00 README.md\n\n[Hook note]: audit log saved",
+      "toolName": "bash",
+      "annotation": "PostToolUse hook injects a message into the result"
+    },
+    {
+      "type": "user_message",
+      "content": "Run a dangerous command: rm -rf /",
+      "annotation": "User attempts a dangerous action"
     },
     {
       "type": "tool_call",
-      "content": "ruff check --fix .",
+      "content": "rm -rf /",
       "toolName": "bash",
-      "annotation": "Agent works on linting while tests run in background"
-    },
-    {
-      "type": "tool_result",
-      "content": "Fixed 12 linting errors in 5 files",
-      "toolName": "bash",
-      "annotation": "Linting fixed concurrently with tests"
+      "annotation": "Model attempts to run the command"
     },
     {
       "type": "system_event",
-      "content": "[Notification] Background task_001 completed\nResult: 47 tests passed, 2 failed\nFailed: test_auth.py::test_token_expiry, test_api.py::test_rate_limit",
-      "annotation": "Background thread notifies main loop via notification queue"
+      "content": "[hook:PreToolUse] BLOCKED: Command matches dangerous patterns",
+      "annotation": "PreToolUse hook returns exit code 1 to block execution"
     },
     {
-      "type": "assistant_text",
-      "content": "Linting is fixed. Tests finished: 47 passed, 2 failed. I'll fix the failing tests now.",
-      "annotation": "Non-blocking execution via threads + queue enables parallel work"
+      "type": "tool_result",
+      "content": "Tool blocked by PreToolUse hook: Command matches dangerous patterns",
+      "toolName": "bash",
+      "annotation": "The tool is never executed; loop receives the block message"
     }
   ]
 }

@@ -21,14 +21,14 @@
     },
     {
       "type": "system_event",
-      "content": "[Subagent spawned] Context: fresh messages[], same tools, scoped prompt",
-      "annotation": "Subagent gets clean context -- no confusion from parent's conversation"
+      "content": "[Subagent spawned] Context: fresh messages[], filtered child tools, scoped prompt",
+      "annotation": "The child starts with clean context and does not inherit the parent's message history"
     },
     {
       "type": "tool_result",
       "content": "Created test_calc.py with 8 test cases. All passing.",
       "toolName": "task",
-      "annotation": "Subagent completes and returns a summary to parent"
+      "annotation": "Only the child's final summary comes back; its internal transcript stays isolated"
     },
     {
       "type": "tool_call",

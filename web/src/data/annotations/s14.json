@@ -1,0 +1,47 @@
+{
+  "version": "s14",
+  "decisions": [
+    {
+      "id": "schedule-record-stores-future-intent",
+      "title": "Schedule Records Store Future Intent, Not Running Commands",
+      "description": "A cron record keeps the trigger rule and the prompt that should re-enter the main loop later. It is not the runtime execution slot itself, and it does not directly hold the final command output.",
+      "alternatives": "Letting cron directly own command execution looks simpler at first, but it mixes time-trigger rules with runtime lifecycle and makes chapter boundaries harder to teach.",
+      "zh": {
+        "title": "调度记录保存的是未来意图，不是正在跑的命令",
+        "description": "cron record 保存的是触发规则，以及未来要重新注入主循环的 prompt。它不是 runtime execution slot 本身，也不直接承载最终命令输出。"
+      },
+      "ja": {
+        "title": "schedule record が保存するのは未来の意図であって、実行中の command ではない",
+        "description": "cron record は trigger rule と、あとで main loop に戻す prompt を保存します。runtime execution slot そのものではなく、最終的な command output を直接抱える層でもありません。"
+      }
+    },
+    {
+      "id": "durable-vs-session-only-schedules",
+      "title": "Durable and Session-Only Schedules Should Be Separate Choices",
+      "description": "The teaching harness makes persistence explicit on each cron record. Durable schedules are written to `.claude/scheduled_tasks.json`; session-only schedules stay in memory and disappear when the process exits.",
+      "alternatives": "Always persisting every schedule removes one decision, but it hides an important design boundary: some future work should survive restarts, while some reminders only matter in the current session.",
+      "zh": {
+        "title": "持久调度和会话内调度应该是两种明确选择",
+        "description": "教学 harness 把持久化作为 cron record 上的显式选项。durable 调度写入 `.claude/scheduled_tasks.json`；session-only 调度只留在内存里，进程退出就消失。"
+      },
+      "ja": {
+        "title": "durable schedule と session-only schedule は分けて選ぶべきだ",
+        "description": "この teaching harness では persistence を各 cron record の明示的な選択にしています。durable schedule は `.claude/scheduled_tasks.json` に書き出され、session-only schedule は memory にだけ残り、process 終了とともに消えます。"
+      }
+    },
+    {
+      "id": "cron-only-injects-prompts",
+      "title": "Cron Only Triggers Prompts, Then Hands Work Back to the Main Loop",
+      "description": "When a cron rule matches, the scheduler enqueues a scheduled prompt and the main loop injects it as a user message before the next model call. Cron decides when work should start; it does not become a second agent loop.",
+      "alternatives": "Letting the scheduler silently execute business logic in its own background path feels efficient, but it hides control flow and duplicates execution semantics that already exist in the main loop and runtime layer.",
+      "zh": {
+        "title": "Cron 只负责触发 prompt，再把工作交回主循环",
+        "description": "当 cron 规则命中时，调度器会把 scheduled prompt 放进队列，再由主循环在下一次模型调用前把它注入成 user message。cron 决定的是“什么时候开始”，不是另起一条 agent loop。"
+      },
+      "ja": {
+        "title": "cron は prompt を発火させ、仕事は main loop に戻すだけにする",
+        "description": "cron rule が一致したら、scheduler は scheduled prompt を queue に入れ、main loop が次の model call の前にそれを user message として注入します。cron が決めるのは「いつ始めるか」であり、第2の agent loop になるわけではありません。"
+      }
+    }
+  ]
+}

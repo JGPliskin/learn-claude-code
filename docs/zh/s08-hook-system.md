@@ -2,295 +2,231 @@
 
 `s00 > s01 > s02 > s03 > s04 > s05 > s06 > s07 > [ s08 ] > s09 > s10 > s11 > s12 > s13 > s14 > s15 > s16 > s17 > s18 > s19`
 
-> *不改主循环代码，也能在关键时机插入额外行为。*
+> *主循环不用跟着每个新需求一起膨胀；把固定时机留出来，让外部逻辑在旁边接上去。*
 
-## 这章要解决什么问题
+## 这一章要学什么
 
-到了 `s07`，我们已经能在工具执行前做权限判断。
+- 为什么“往主循环里继续塞 if / else”不是扩展系统的好办法
+- 3 个固定生命周期事件：`SessionStart`、`PreToolUse`、`PostToolUse`
+- hook 作为外部 shell 命令运行时，怎样靠退出码表达“继续 / 拦住 / 注入消息”
+- 为什么 hook 可以观察、阻止、补充说明，但不能把主循环的控制权拿走
 
-但很多真实需求并不属于“允许 / 拒绝”这条线，而属于：
+到了 `s07`，系统已经知道“工具调用不能直接执行，得先过权限闸门”。但权限系统解决的是“该不该做”，不是“想在旁边再挂点什么额外行为”。
 
-- 在某个固定时机顺手做一点事
-- 不改主循环主体，也能接入额外规则
-- 让用户或插件在系统边缘扩展能力
+真实环境里，你很快就会遇到这些需求：
 
-例如：
+- 每次 session 启动时记一条日志
+- 每次 `bash` 执行前先跑一次额外扫描
+- 每次写文件后补一条审计记录
 
-- 会话开始时打印欢迎信息
-- 工具执行前做一次额外检查
-- 工具执行后补一条审计日志
+如果这些需求都回头塞进主循环，循环很快就会被一堆特判压扁。你真正需要的是：
 
-如果每增加一个需求，你都去修改主循环，主循环就会越来越重，最后谁都不敢动。
-
-所以这一章要引入的机制是：
-
-**主循环只负责暴露“时机”，真正的附加行为交给 hook。**
+**在固定时机把控制面打开一个口子，让外部逻辑自己接进来，但主循环本身仍然保持清楚。**
 
 ## 建议联读
 
-- 如果你还在把 hook 想成“往主循环里继续塞 if/else”，先回 [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md)，重新确认主循环和控制面的边界。
-- 如果你开始把主循环、tool handler、hook side effect 混成一层，建议先看 [`entity-map.md`](./entity-map.md)，把谁负责推进主状态、谁只是旁路观察分开。
-- 如果你准备继续读后面的 prompt、recovery、teams，可以把 [`s00e-reference-module-map.md`](./s00e-reference-module-map.md) 一起放在旁边，因为从这一章开始“控制面 + 侧车扩展”会反复一起出现。
+- 如果你还在把 hook 想成“再往循环里塞一层 if / else”，建议先回 [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md)。
+- 如果主循环、tool handler、hook 副作用开始混成一团，手边放一份 [`entity-map.md`](./entity-map.md) 会很有帮助。
+- 接下来往 `s09`、`s10` 走时，这种“主循环 + 旁挂扩展”的模式还会继续出现，所以 [`s00e-reference-module-map.md`](./s00e-reference-module-map.md) 也值得顺手翻一眼。
 
-## 什么是 hook
+## Hook 在这份教学代码里到底是什么
 
-你可以把 `hook` 理解成一个“预留插口”。
+这份 harness 没把 hook 做成 Python 回调注册器，而是故意做得更朴素：
 
-意思是：
+- hook 定义写在工作区根目录的 `.hooks.json`
+- 每个 hook 本质上是一条外部 shell 命令
+- 主循环到了固定时机，就启动一个子进程去跑这条命令
+- hook 靠退出码和标准错误输出，把意见传回主系统
 
-1. 主系统运行到某个固定时机
-2. 把当前上下文交给 hook
-3. hook 返回结果
-4. 主系统再决定下一步怎么继续
+这很重要，因为它直接决定了这章真正的心智模型：
 
-最重要的一句话是：
+**Hook 不是主循环里的另一套逻辑树，而是主循环在固定路口向外发起的一次标准化调用。**
 
-**hook 让系统可扩展，但不要求主循环理解每个扩展需求。**
+## 最小可用模型
 
-主循环只需要知道三件事：
+教学版只保留 3 个最清楚的事件：
+
+| 事件 | 什么时候触发 | 能不能拦住工具 |
+|---|---|---|
+| `SessionStart` | session 启动时 | 不能 |
+| `PreToolUse` | 每次工具执行前 | 能 |
+| `PostToolUse` | 每次工具执行后 | 不能回滚，能补注释 |
+
+你可以把流程理解成：
+
+```text
+SessionStart
+   |
+   v
+模型提议 tool_call
+   |
+   v
+PreToolUse hooks
+   |
+   +-- 退出码 1 -> 拦住，不执行工具
+   +-- 退出码 2 -> 注入一段提示，再继续
+   +-- 退出码 0 -> 直接继续
+   |
+   v
+执行工具
+   |
+   v
+PostToolUse hooks
+   |
+   +-- 退出码 2 -> 给结果再补一段说明
+   +-- 退出码 0 -> 正常结束
+```
+
+## `.hooks.json` 长什么样
+
+当前实现把 hook 配置放在工作区根目录的 `.hooks.json` 里。最小结构就是：
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {"matcher": "bash", "command": "echo 'Checking bash command...' >&2; exit 0"}
+    ],
+    "PostToolUse": [
+      {"command": "echo 'Tool finished' >&2; exit 2"}
+    ],
+    "SessionStart": [
+      {"command": "echo 'Session started' >&2; exit 0"}
+    ]
+  }
+}
+```
+
+这里有两个关键点：
+
+1. `command`
+   - 真正执行的外部 shell 命令
+2. `matcher`
+   - 可选
+   - 常用在 `PreToolUse` / `PostToolUse`
+   - 用来按工具名过滤，比如只对 `bash` 或 `write_file` 生效
+
+这也解释了为什么这一章的重点不是“写一个漂亮的 Python Hook 类”，而是：
+
+**怎样给主循环定义一组稳定的外部扩展口。**
+
+## 退出码协议
+
+这章最关键的协议非常简单：
+
+| 退出码 | 代表什么 | 主循环怎么处理 |
+|---|---|---|
+| `0` | 正常继续 | 什么也不拦 |
+| `1` | 拦住 | 不执行工具，把 stderr 当阻止原因 |
+| `2` | 注入消息 | 把 stderr 当提示文字带回对话或结果里 |
+
+这套协议的好处就在于它足够低门槛：
+
+- 你可以用 bash 写 hook
+- 也可以用 Python / Ruby / Node 写
+- 只要能退出并返回状态码，就能接进这套系统
+
+不需要先学一整套复杂 schema，先把“继续 / 阻止 / 注入”这三种最常见动作讲明白，读者就已经能自己搭出第一版系统了。
+
+## hook 是怎么拿到上下文的
+
+既然 hook 是外部命令，它当然不知道主循环内部变量长什么样。当前实现的办法很直接：通过环境变量把上下文传出去。
+
+例如：
+
+```text
+HOOK_EVENT=PreToolUse
+HOOK_TOOL_NAME=bash
+HOOK_TOOL_INPUT={"command": "npm test"}
+HOOK_TOOL_OUTPUT=...   # 只在 PostToolUse 里出现
+```
+
+这样外部脚本虽然不在 Python 主循环内部，也能知道：
 
 - 现在是什么事件
-- 要把哪些上下文交出去
-- 收到结果以后怎么处理
+- 当前调用的是哪个工具
+- 工具输入是什么
+- 如果是后置 hook，工具输出又是什么
 
-## 最小心智模型
+这就是这章真正的“扩展接口”。
 
-教学版先只讲 3 个事件：
+## 主循环里怎么接进去
 
-- `SessionStart`
-- `PreToolUse`
-- `PostToolUse`
-
-这样做不是因为系统永远只有 3 个事件，  
-而是因为初学者先把这 3 个事件学明白，就已经能自己做出一套可用的 hook 机制。
-
-可以把它想成这条流程：
-
-```text
-主循环继续往前跑
-  |
-  +-- 到了某个预留时机
-  |
-  +-- 调用 hook runner
-  |
-  +-- 收到 hook 返回结果
-  |
-  +-- 决定继续、阻止、还是补充说明
-```
-
-## 教学版统一返回约定
-
-这一章最容易把人讲乱的地方，就是“不同 hook 事件的返回语义”。
-
-教学版建议先统一成下面这套规则：
-
-| 退出码 | 含义 |
-|---|---|
-| `0` | 正常继续 |
-| `1` | 阻止当前动作 |
-| `2` | 注入一条补充消息，再继续 |
-
-这套规则的价值不在于“最真实”，而在于“最容易学会”。
-
-因为它让你先记住 hook 最核心的 3 种作用：
-
-- 观察
-- 拦截
-- 补充
-
-等教学版跑通以后，再去做“不同事件采用不同语义”的细化，也不会乱。
-
-## 关键数据结构
-
-### 1. HookEvent
+重点不是把 hook 逻辑写进主循环，而是在固定位置调用统一的 `HookManager`。
 
 ```python
-event = {
-    "name": "PreToolUse",
-    "payload": {
-        "tool_name": "bash",
-        "input": {"command": "pytest"},
-    },
-}
-```
-
-它回答的是：
-
-- 现在发生了什么事
-- 这件事的上下文是什么
-
-### 2. HookResult
-
-```python
-result = {
-    "exit_code": 0,
-    "message": "",
-}
-```
-
-它回答的是：
-
-- hook 想不想阻止主流程
-- 要不要向模型补一条说明
-
-### 3. HookRunner
-
-```python
-class HookRunner:
-    def run(self, event_name: str, payload: dict) -> dict:
-        ...
-```
-
-主循环不直接关心“每个 hook 的细节实现”。  
-它只把事件交给统一的 runner。
-
-这就是这一章的关键抽象边界：
-
-**主循环知道事件名，hook runner 知道怎么调扩展逻辑。**
-
-## 最小执行流程
-
-先看最重要的 `PreToolUse` / `PostToolUse`：
-
-```text
-model 发起 tool_use
-    |
-    v
-run_hook("PreToolUse", ...)
-    |
-    +-- exit 1 -> 阻止工具执行
-    +-- exit 2 -> 先补一条消息给模型，再继续
-    +-- exit 0 -> 直接继续
-    |
-    v
-执行工具
-    |
-    v
-run_hook("PostToolUse", ...)
-    |
-    +-- exit 2 -> 追加补充说明
-    +-- exit 0 -> 正常结束
-```
-
-再加上 `SessionStart`，一整套最小 hook 机制就立住了。
-
-## 最小实现
-
-### 第一步：准备一个事件到处理器的映射
-
-```python
-HOOKS = {
-    "SessionStart": [on_session_start],
-    "PreToolUse": [pre_tool_guard],
-    "PostToolUse": [post_tool_log],
-}
-```
-
-这里先用“一个事件对应一组处理函数”的最小结构就够了。
-
-### 第二步：统一运行 hook
-
-```python
-def run_hooks(event_name: str, payload: dict) -> dict:
-    for handler in HOOKS.get(event_name, []):
-        result = handler(payload)
-        if result["exit_code"] in (1, 2):
-            return result
-    return {"exit_code": 0, "message": ""}
-```
-
-教学版里先用“谁先返回阻止/注入，谁就优先”的简单规则。
-
-### 第三步：接进主循环
-
-```python
-pre = run_hooks("PreToolUse", {
-    "tool_name": block.name,
-    "input": block.input,
-})
-
-if pre["exit_code"] == 1:
-    results.append(blocked_tool_result(pre["message"]))
+# PreToolUse
+pre_result = hooks.run_hooks("PreToolUse", ctx)
+if pre_result["blocked"]:
+    output = f"Tool blocked by PreToolUse hook: {pre_result['block_reason']}"
     continue
 
-if pre["exit_code"] == 2:
-    messages.append({"role": "user", "content": pre["message"]})
+# 执行工具
+output = handler(**tool_input)
 
-output = run_tool(...)
-
-post = run_hooks("PostToolUse", {
-    "tool_name": block.name,
-    "input": block.input,
-    "output": output,
-})
+# PostToolUse
+post_result = hooks.run_hooks("PostToolUse", ctx)
+for msg in post_result["messages"]:
+    output += f"\n[Hook note]: {msg}"
 ```
 
-这一步最关键的不是代码量，而是心智：
+这里最该盯住的一点是：
 
-**hook 不是主循环的替代品，hook 是主循环在固定时机对外发出的调用。**
+**主循环一直保留对控制流的最终决定权。**
 
-## 这一章的教学边界
+hook 可以：
 
-如果你后面继续扩展平台，hook 事件面当然会继续扩大。
+- 观察
+- 拦住
+- 注入提示
 
-常见扩展方向包括：
+但 hook 不该：
 
-- 生命周期事件：开始、结束、配置变化
-- 工具事件：执行前、执行后、失败后
-- 压缩事件：压缩前、压缩后
-- 多 agent 事件：子 agent 启动、任务完成、队友空闲
+- 直接取代工具本身
+- 重新安排整个循环的控制流
+- 把主循环写成“真正发生了什么要去 hook 里找”
 
-但教学仓这里要守住一个原则：
+## 工作区信任为什么会出现
 
-**先把 hook 的统一模型讲清，再慢慢增加事件种类。**
+这一版代码还加了一层小门槛：只有工作区被标成 trusted，hook 才会真正执行。
 
-不要一开始就把几十种事件、几十套返回语义全部灌给读者。
+教学版用了一个很直接的标记文件：
 
-## 初学者最容易犯的错
+```text
+.claude/.claude_trusted
+```
 
-### 1. 把 hook 当成“到处插 if”
+如果没有这个信任标记，`run_hooks()` 会直接返回空结果。这个设计的重点不是“做出完整信任系统”，而是让读者先看到：
 
-如果还是散落在主循环里写条件分支，那还不是真正的 hook 设计。
+**外部命令型扩展不是理所当然就该运行，它本身也需要信任边界。**
 
-### 2. 没有统一的返回结构
+## 这一章最容易跑偏的地方
 
-今天返回字符串，明天返回布尔值，后天返回整数，最后主循环一定会变乱。
+### 1. 把 hook 讲成“任意时刻都能乱插”
 
-### 3. 一上来就把所有事件做全
+不是。  
+这章真正想教的是：**固定时机的扩展点**。
 
-教学顺序应该是：
+### 2. 把 hook 讲成“另一套主循环”
 
-1. 先学会 3 个事件
-2. 再学会统一返回协议
-3. 最后才扩事件面
+也不是。  
+hook 只能在约定好的接口里观察、阻止、补充，不是来篡位的。
 
-### 4. 忘了说明“教学版统一语义”和“高完成度细化语义”的区别
+### 3. 过早追求工程级事件大全
 
-如果这层不提前说清，读者后面看到更复杂实现时会以为前面学错了。
+成熟系统当然会有更多事件，也会有更复杂的返回协议。  
+但教学版先守住 `SessionStart / PreToolUse / PostToolUse`，已经足够把核心模式讲透。
 
-其实不是学错了，而是：
+### 4. 忘了它是“外部命令”这件事
 
-**先学统一模型，再学事件细化。**
+如果读完之后只记住了 `HookEvent` 这种抽象词，却没记住：
 
-## 学完这一章，你应该真正掌握什么
+- 配在 `.hooks.json`
+- 作为 shell 子进程跑
+- 靠退出码和环境变量通信
 
-学完以后，你应该能自己清楚说出下面几句话：
+那这一章就还没真正落地。
 
-1. hook 的作用，是在固定时机扩展系统，而不是改写主循环。
-2. hook 至少需要“事件名 + payload + 返回结果”这三样东西。
-3. 教学版可以先用统一的 `0 / 1 / 2` 返回约定。
-4. `PreToolUse` 和 `PostToolUse` 已经足够支撑最核心的扩展能力。
+## 一句话记住
 
-如果这 4 句话你已经能独立复述，说明这一章的核心心智已经建立起来了。
-
-## 下一章学什么
-
-这一章解决的是：
-
-> 在固定时机插入行为。
-
-下一章 `s09` 要解决的是：
-
-> 哪些信息应该跨会话留下，哪些不该留。
-
-也就是从“扩展点”进一步走向“持久状态”。
+**Hook 系统的核心，不是“多加一点逻辑”，而是“在固定生命周期时机，把外部命令安全地接进来，同时仍让主循环掌握控制流”。**

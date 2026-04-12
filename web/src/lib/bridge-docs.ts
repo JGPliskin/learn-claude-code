@@ -20,7 +20,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "アーキテクチャ全体図",
     },
     summary: {
-      zh: "先看系统全貌，再回到当前章节，能更快分清这一层到底属于哪里。",
+      zh: "先看系统全貌，再回到当前章节，会更容易分清这一层到底落在哪。",
       en: "The big-picture map. Come back here whenever you feel lost about where a chapter fits.",
       ja: "全体像を先に見てから現在の章へ戻るための俯瞰図です。",
     },
@@ -34,7 +34,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "クエリ制御プレーン",
     },
     summary: {
-      zh: "把一次请求如何穿过控制平面讲完整，适合权限、Prompt、MCP 这些章节前后补看。",
+      zh: "把一次请求是怎么穿过控制平面讲完整，适合在权限、Prompt、MCP 这些章节前后补看。",
       en: "Why the simple loop needs a coordination layer as the system grows. Best read after Stage 1.",
       ja: "1つの要求が control plane をどう通るかを通しで補う資料です。",
     },
@@ -48,7 +48,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "1 リクエストのライフサイクル",
     },
     summary: {
-      zh: "把一次请求从进入、执行到回写走完一遍，适合主线开始混时回头校正心智。",
+      zh: "把一次请求从进入、执行到回写完整走一遍，适合主线开始混淆时回头补看。",
       en: "Traces one request from entry to write-back. Best read after Stage 2 when pieces need connecting.",
       ja: "1回の要求を入口から write-back まで通して確認する補助資料です。",
     },
@@ -62,7 +62,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "クエリ遷移モデル",
     },
     summary: {
-      zh: "专门讲一条 query 为什么继续下一轮，适合恢复、压缩、预算、hook 开始缠在一起时回看。",
+      zh: "专门讲一条 query 为什么会继续到下一轮，适合在恢复、压缩、预算、hook 这些机制开始互相混淆时回看。",
       en: "Why each continuation needs an explicit reason. Best read alongside s11 (Error Recovery).",
       ja: "エラー回復・文脈圧縮・予算制御・hook が重なり始めたときに、query がなぜ次のターンへ続くのかを補う資料です。",
     },
@@ -76,7 +76,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "なぜこの章順なのか",
     },
     summary: {
-      zh: "专门解释为什么课程要按现在这个顺序展开，适合读者刚进入主线或准备自己重排章节时回看。",
+      zh: "解释这套内容为什么要按现在这个顺序展开，适合刚进入主线或准备自己重排章节时回看。",
       en: "Explains why the curriculum is ordered this way and what breaks when the sequence is rearranged.",
       ja: "なぜこの順序で学ぶのか、順番を崩すと何が混乱するのかを整理する資料です。",
     },
@@ -90,7 +90,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "コード読解順",
     },
     summary: {
-      zh: "专门告诉你本地 `agents/*.py` 该按什么顺序打开、每章先盯住哪类状态和函数，避免重新乱翻源码。",
+      zh: "告诉你本地 `agents/*.py` 该按什么顺序打开、每章先看哪类状态和函数，避免在源码里来回切换却抓不住主线。",
       en: "Shows which local `agents/*.py` files to open first and what state or functions to inspect before the code turns into noise.",
       ja: "ローカルの `agents/*.py` をどの順で開き、各章でまずどの状態や関数を見るべきかを整理した読解ガイドです。",
     },
@@ -104,7 +104,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "参照モジュール対応表",
     },
     summary: {
-      zh: "把参考仓库里真正重要的模块簇，和当前课程章节一一对齐，专门用来验证章节顺序是否合理。",
+      zh: "把参考仓库里真正重要的模块簇和当前课程章节一一对齐，用来检查这套章节顺序到底合不合理。",
       en: "Maps the reference repo's real module clusters onto the current curriculum to validate the chapter order.",
       ja: "参照リポジトリの高信号モジュール群と現在の教材章を対応付け、章順の妥当性を確認する地図です。",
     },
@@ -118,7 +118,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "ツール制御プレーン",
     },
     summary: {
-      zh: "专门补工具调用怎样进入统一执行面，适合权限、Hook、MCP 等章节一起看。",
+      zh: "专门补工具调用是怎么接入统一执行面的，适合和权限、Hook、MCP 这些章节一起看。",
       en: "Why tools become a coordination layer, not just a lookup table. Best read after s02.",
       ja: "ツール呼び出しが共通の実行面に入る流れを補う資料です。",
     },
@@ -132,7 +132,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "ツール実行ランタイム",
     },
     summary: {
-      zh: "把工具并发、串行、进度消息、结果顺序和 context 合并这层运行时讲清楚。",
+      zh: "把工具并发、串行、进度消息、结果顺序和 context 合并这一层运行时讲清楚。",
       en: "How multiple tool calls in one turn get executed safely. Best read after s02.",
       ja: "tool の並列実行と直列実行、progress 更新、結果順序、context 統合をまとめて補う資料です。",
     },
@@ -146,7 +146,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "用語集",
     },
     summary: {
-      zh: "术语一多就先回这里，统一名词边界，避免 task、runtime task、teammate 混在一起。",
+      zh: "术语一多就先回这里，把名词边界对齐，别让 task、runtime task、teammate 混到一起。",
       en: "Bookmark this. Come back whenever you hit an unfamiliar term.",
       ja: "用語が増えて混ざり始めたときに戻る境界整理用の用語集です。",
     },
@@ -160,7 +160,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "エンティティ地図",
     },
     summary: {
-      zh: "按对象和模块关系看系统，适合读到中后段时重新校准模块边界。",
+      zh: "从对象和模块关系去看系统，适合读到中后段时拿来重新校准边界。",
       en: "Use this when concepts start to blur. It tells you which layer each thing belongs to.",
       ja: "オブジェクトとモジュール関係から全体を再確認する地図です。",
     },
@@ -174,7 +174,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "主要データ構造マップ",
     },
     summary: {
-      zh: "把核心记录结构放在一起看，适合任务、运行时、多 Agent 章节反复对照。",
+      zh: "把核心记录结构放在一起看，适合在任务、运行时、多 Agent 这些章节里反复对照。",
       en: "Every important record in one place. Use when you lose track of where state lives.",
       ja: "主要な record 構造を横断的に見直すための資料です。",
     },
@@ -188,7 +188,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "メッセージと Prompt の組み立てパイプライン",
     },
     summary: {
-      zh: "专门补消息、Prompt 片段和装配顺序，适合 s10 前后深入看。",
+      zh: "专门补消息、Prompt 片段和装配顺序，适合在 s10 前后深入看。",
       en: "The full input pipeline beyond system prompt. Best read alongside s10.",
       ja: "message と prompt 片をどの順に組み立てるかを補う解説です。",
     },
@@ -202,7 +202,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "ランタイムタスクモデル",
     },
     summary: {
-      zh: "把 task goal、runtime record、notification 三层边界一次讲清。",
+      zh: "把 task goal、runtime record、notification 这三层边界一次讲清。",
       en: "The most common Stage 3 confusion: two meanings of 'task'. Read between s12 and s13.",
       ja: "作業目標・実行記録・通知の3層境界をまとめて補う資料です。",
     },
@@ -216,9 +216,9 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "MCP 能力層マップ",
     },
     summary: {
-      zh: "把本地工具、插件、MCP server 如何接回同一 capability bus 讲完整。",
+      zh: "把本地工具、插件、MCP server 怎样接回同一条外部能力接入主线讲完整。",
       en: "MCP is more than external tools. This shows the full capability stack. Read alongside s19.",
-      ja: "native tool・plugin・MCP server が 1 つの capability bus へ戻る全体像を補います。",
+      ja: "native tool・plugin・MCP server が同じ capability layer にどう戻るかを補う資料です。",
     },
   },
   "team-task-lane-model": {
@@ -244,7 +244,7 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
       ja: "教材の守備範囲",
     },
     summary: {
-      zh: "说明这套教学仓库刻意不讲什么，帮助读者守住主线，不被低价值细节带偏。",
+      zh: "说明这套教学仓库刻意不讲什么，帮你守住主线，不被低价值细节带偏。",
       en: "What this repo teaches, what it deliberately leaves out, and why.",
       ja: "この教材が意図的に省いている範囲を示し、主線を守るための資料です。",
     },

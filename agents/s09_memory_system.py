@@ -43,17 +43,14 @@ import re
 import subprocess
 from pathlib import Path
 
-from anthropic import Anthropic
+from llm_client import Anthropic
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-if os.getenv("ANTHROPIC_BASE_URL"):
-    os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
-
 WORKDIR = Path.cwd()
-client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
-MODEL = os.environ["MODEL_ID"]
+client = Anthropic()
+MODEL = os.getenv("MODEL_ID", "nvidia/nemotron-3-super-120b-a12b:free")
 
 MEMORY_DIR = WORKDIR / ".memory"
 MEMORY_INDEX = MEMORY_DIR / "MEMORY.md"

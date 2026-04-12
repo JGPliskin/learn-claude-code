@@ -1,51 +1,51 @@
 {
   "version": "s06",
   "title": "Compact",
-  "description": "Agent compresses context when tokens exceed threshold",
+  "description": "Agent shrinks active context by persisting bulky output, compacting stale results, and summarizing when needed",
   "steps": [
     {
       "type": "user_message",
-      "content": "Analyze all Python files in this project and summarize each one",
-      "annotation": "A task that will generate large amounts of context"
+      "content": "Analyze every Python file in this project and keep going until you finish.",
+      "annotation": "This task will accumulate many file reads and tool results over a long session"
     },
     {
       "type": "tool_call",
       "content": "find . -name '*.py' -type f",
       "toolName": "bash",
-      "annotation": "Finding all files to analyze"
+      "annotation": "The agent starts by finding the files it needs to inspect"
     },
     {
       "type": "tool_result",
-      "content": "./src/main.py\n./src/utils.py\n./src/models.py\n./tests/test_main.py\n... (28 more files)",
+      "content": "./agents/s01_agent_loop.py\n./agents/s02_tool_use.py\n./agents/s03_todo_write.py\n... (many more files)",
       "toolName": "bash",
-      "annotation": "32 files found -- reading all of them will generate massive context"
-    },
-    {
-      "type": "assistant_text",
-      "content": "I'll read and analyze each file systematically.",
-      "annotation": "Agent begins processing files one by one"
+      "annotation": "The session begins to grow as the agent collects more and more raw output"
     },
     {
       "type": "tool_call",
-      "content": "./src/main.py",
+      "content": "agents/s01_agent_loop.py",
       "toolName": "read_file",
-      "annotation": "Reading file 1 of 32..."
+      "annotation": "Reading a large file may produce more text than is worth keeping inline forever"
     },
     {
       "type": "tool_result",
-      "content": "[... 450 lines of code ...]",
+      "content": "<persisted-output>\nFull output saved to: .task_outputs/tool-results/toolu_01.txt\nPreview:\n#!/usr/bin/env python3\n...\n</persisted-output>",
       "toolName": "read_file",
-      "annotation": "Large file content added to messages[]"
+      "annotation": "Large output is persisted to disk first, while the conversation keeps only a preview marker"
     },
     {
       "type": "system_event",
-      "content": "[ContextManager] Token count: 148,231 / 150,000 threshold\nTriggering 3-layer compression:\n  1. Drop tool_result content > 1000 chars -> replaced with summary\n  2. Merge sequential assistant turns\n  3. Summarize oldest 50% of conversation\nResult: 148,231 -> 42,087 tokens",
-      "annotation": "Compression fires automatically when approaching the limit"
+      "content": "[micro_compact] Older verbose tool_result blocks replaced with short placeholders; recent results kept inline",
+      "annotation": "Each turn trims stale detail before the whole session becomes unmanageable"
+    },
+    {
+      "type": "system_event",
+      "content": "[auto compact] Transcript saved to .transcripts/transcript_1710000000.jsonl\nConversation replaced with a continuity summary",
+      "annotation": "Once the estimated context passes the limit, the harness saves the full transcript and swaps the history for a summary"
     },
     {
       "type": "assistant_text",
-      "content": "Continuing analysis with compressed context. Files 1-18 have been summarized, proceeding with remaining files.",
-      "annotation": "Forgetting old tool results enables infinite work -- the agent can process any number of files"
+      "content": "I've compacted the earlier conversation. Current goal: finish the Python file review. Files already covered: s01-s03 agents. Next I'll continue from the remaining files.",
+      "annotation": "The summary preserves enough state for the agent to keep working without rereading everything"
     }
   ]
 }

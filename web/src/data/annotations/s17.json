@@ -1,0 +1,61 @@
+{
+  "version": "s17",
+  "decisions": [
+    {
+      "id": "idle-polling",
+      "title": "Idle Polling Lets Teammates Find Work Without Being Told",
+      "description": "Teammates alternate between WORK and IDLE phases. In IDLE, they poll their inbox and the task board every few seconds. If new work arrives, they wake up. If the idle timeout expires with nothing to do, they shut themselves down. This removes the lead as a coordination bottleneck.",
+      "alternatives": "Without idle polling, the lead must explicitly dispatch each task. This scales poorly as team size grows.",
+      "zh": {
+        "title": "空闲轮询让队友自主发现工作",
+        "description": "队友在 WORK 和 IDLE 阶段之间交替。在 IDLE 期间，他们每隔几秒轮询收件箱和任务板。如果有新工作到来，就会立刻醒来；如果空闲超时后仍无事可做，就自行关闭。这消除了 lead 作为协调瓶颈的问题。"
+      },
+      "ja": {
+        "title": "アイドルポーリングで teammate が自分で仕事を見つける",
+        "description": "teammate は WORK と IDLE のフェーズを行き来します。IDLE 中は数秒ごとに inbox と task board を確認し、新しい仕事があればすぐに動き出します。一定時間なにもなければ、そのまま自分で shutdown します。"
+      }
+    },
+    {
+      "id": "auto-claim",
+      "title": "Auto-Claim Turns the Task Board into a Self-Service Queue",
+      "description": "When a teammate scans the task board and finds a claimable task, it can claim one under a shared lock, set `owner`, move the task to `in_progress`, and append a claim event. This turns the board into a self-service queue without requiring the lead to hand out every task manually.",
+      "alternatives": "Lead-assigned tasks (no auto-claim) are more controlled but require the lead to manually match tasks to available teammates.",
+      "zh": {
+        "title": "自动认领把任务板变成自助工作队列",
+        "description": "当队友扫描任务板发现可认领任务时，可以在共享锁保护下认领一条任务，写入 `owner`、把状态改成 `in_progress`，再追加 claim event。这样任务板就成了自助工作队列，lead 不用手动把每条任务一个个分出去。"
+      },
+      "ja": {
+        "title": "自動 claim が task board をセルフサービスの待ち行列に変える",
+        "description": "teammate が task board を見て claim 可能な task を見つけると、共有 lock の下で 1 件を claim できます。`owner` を書き込み、status を `in_progress` に変え、claim event を残すことで、lead が 1 件ずつ手で割り振らなくても仕事が進みます。"
+      }
+    },
+    {
+      "id": "identity-reinjection",
+      "title": "Identity Re-Injection Restores Self After Context Compression",
+      "description": "After compression or an idle resume, a teammate may need a quick reminder of who it is. Before resuming work, the harness can prepend a short identity block plus a one-line assistant acknowledgement so the next turn still knows the teammate's name, role, and team context.",
+      "alternatives": "Without identity re-injection, compressed agents lose track of who they are and may behave inconsistently.",
+      "zh": {
+        "title": "身份重新注入在压缩后恢复自我",
+        "description": "上下文压缩或 idle 恢复之后，队友有时需要重新被提醒“我是谁”。恢复工作前，harness 会把简短的身份块和一条确认语重新插回消息序列，让下一轮继续知道姓名、角色和团队上下文。"
+      },
+      "ja": {
+        "title": "identity の再注入で圧縮後も自分を取り戻す",
+        "description": "context 圧縮や idle からの復帰のあと、teammate は自分の名前・role・team context を短く思い出させてもらう必要があります。再開前に identity block と短い assistant acknowledgement を差し戻すことで、次の turn でも自分が誰かを見失いません。"
+      }
+    },
+    {
+      "id": "idle-timeout-shutdown",
+      "title": "Idle Timeout Prevents Idle Agents From Running Forever",
+      "description": "If a teammate polls for work and finds nothing for a sustained period (e.g., 60 seconds), it shuts itself down. This prevents the team from accumulating idle processes. The timeout is a floor, not a ceiling -- if new work arrives during idle polling, the teammate wakes up immediately.",
+      "alternatives": "Without idle timeouts, idle teammates would keep polling forever, wasting resources. Timeout-based shutdown is a simple, effective cleanup mechanism.",
+      "zh": {
+        "title": "空闲超时防止空闲 agent 永远运行",
+        "description": "如果队友在 idle 轮询窗口里持续找不到邮箱消息和可认领任务，它会把自己标成 shutdown 并结束线程。这能防止团队积累一直空转的长期队友；一旦窗口内有新工作，它又会立刻恢复到 working。"
+      },
+      "ja": {
+        "title": "idle timeout が空回りする agent の常駐を防ぐ",
+        "description": "teammate がしばらく仕事を探しても何も見つからなければ、自分で shutdown します。これにより、やることのない process がチーム内に残り続けるのを防げます。"
+      }
+    }
+  ]
+}

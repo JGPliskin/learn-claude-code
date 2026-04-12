@@ -10,21 +10,21 @@
     },
     {
       "type": "tool_call",
-      "content": "[\n  { \"id\": 1, \"task\": \"Create calc.py with argument parsing\", \"status\": \"in_progress\" },\n  { \"id\": 2, \"task\": \"Implement 4 operations\", \"status\": \"pending\" },\n  { \"id\": 3, \"task\": \"Add error handling\", \"status\": \"pending\" },\n  { \"id\": 4, \"task\": \"Test all operations\", \"status\": \"pending\" }\n]",
-      "toolName": "todo_write",
-      "annotation": "TodoManager creates a visible plan BEFORE any code is written"
+      "content": "{\n  \"items\": [\n    { \"content\": \"Create calc.py with argument parsing\", \"status\": \"in_progress\", \"activeForm\": \"Creating calc.py\" },\n    { \"content\": \"Implement 4 operations\", \"status\": \"pending\" },\n    { \"content\": \"Add error handling\", \"status\": \"pending\" },\n    { \"content\": \"Test all operations\", \"status\": \"pending\" }\n  ]\n}",
+      "toolName": "todo",
+      "annotation": "TodoManager creates a visible session plan before code is written"
     },
     {
       "type": "tool_result",
-      "content": "Todo list created with 4 tasks",
-      "toolName": "todo_write",
+      "content": "[>] Create calc.py with argument parsing\n[ ] Implement 4 operations\n[ ] Add error handling\n[ ] Test all operations\n\n(0/4 completed)",
+      "toolName": "todo",
       "annotation": "The plan is now visible and trackable"
     },
     {
       "type": "tool_call",
       "content": "calc.py\n---\nimport sys\n\ndef calculate(op, a, b):\n    ops = {'+': a+b, '-': a-b, '*': a*b, '/': a/b}\n    return ops.get(op, 'Unknown operator')\n\nif __name__ == '__main__':\n    a, op, b = float(sys.argv[1]), sys.argv[2], float(sys.argv[3])\n    print(calculate(op, a, b))",
       "toolName": "write_file",
-      "annotation": "Executing task #1 and #2: create file with operations"
+      "annotation": "The agent starts implementing the current in-progress step"
     },
     {
       "type": "tool_result",
@@ -33,10 +33,27 @@
       "annotation": "Code written"
     },
     {
+      "type": "system_event",
+      "content": "rounds_since_update = 3 -> inject <reminder>Refresh your current plan before continuing.</reminder>",
+      "annotation": "If the model keeps working without refreshing the plan, the harness nudges it back"
+    },
+    {
+      "type": "tool_call",
+      "content": "{\n  \"items\": [\n    { \"content\": \"Create calc.py with argument parsing\", \"status\": \"completed\" },\n    { \"content\": \"Implement 4 operations\", \"status\": \"completed\" },\n    { \"content\": \"Add error handling\", \"status\": \"pending\" },\n    { \"content\": \"Test all operations\", \"status\": \"in_progress\", \"activeForm\": \"Running calculator tests\" }\n  ]\n}",
+      "toolName": "todo",
+      "annotation": "The plan is refreshed before moving to the next active step"
+    },
+    {
+      "type": "tool_result",
+      "content": "[x] Create calc.py with argument parsing\n[x] Implement 4 operations\n[ ] Add error handling\n[>] Test all operations\n\n(2/4 completed)",
+      "toolName": "todo",
+      "annotation": "Progress stays visible instead of living only in the model's head"
+    },
+    {
       "type": "tool_call",
       "content": "python calc.py 10 + 5",
       "toolName": "bash",
-      "annotation": "Executing task #4: testing"
+      "annotation": "Now the agent executes the testing step"
     },
     {
       "type": "tool_result",
@@ -47,7 +64,7 @@
     {
       "type": "assistant_text",
       "content": "Calculator built and tested. All 4 operations work correctly.",
-      "annotation": "Visible plans improve task completion by making progress trackable"
+      "annotation": "A visible plan reduces drift by making progress explicit and revisable"
     }
   ]
 }

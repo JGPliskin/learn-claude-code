@@ -1,0 +1,49 @@
+{
+  "version": "s14",
+  "title": "Cron Scheduler",
+  "description": "Schedule work to run at specific times using cron expressions",
+  "steps": [
+    {
+      "type": "user_message",
+      "content": "Every Monday at 9 AM, remind me to run the weekly status report.",
+      "annotation": "The user wants future work to start from a time trigger instead of from a live conversation turn"
+    },
+    {
+      "type": "tool_call",
+      "content": "cron_create(cron: \"0 9 * * 1\", prompt: \"Run the weekly status report.\", recurring: true, durable: true)",
+      "toolName": "cron_create",
+      "annotation": "The schedule record stores a cron rule plus the prompt that should be re-injected later"
+    },
+    {
+      "type": "tool_result",
+      "content": "Created task c0ffee42 (recurring, durable): cron=0 9 * * 1",
+      "toolName": "cron_create",
+      "annotation": "Durable schedules are written to disk so future intent survives restarts"
+    },
+    {
+      "type": "assistant_text",
+      "content": "Scheduled it. Every Monday at 9 AM the main loop will receive a reminder to run the weekly status report.",
+      "annotation": "The agent confirms the future trigger without pretending cron is already doing the work"
+    },
+    {
+      "type": "system_event",
+      "content": "[Cron thread] minute changed -> cron_matches('0 9 * * 1', now) -> queue.put('[Scheduled task c0ffee42]: Run the weekly status report.')",
+      "annotation": "The scheduler checks time in the background and only enqueues a scheduled prompt when the rule matches"
+    },
+    {
+      "type": "user_message",
+      "content": "[Scheduled task c0ffee42]: Run the weekly status report.",
+      "annotation": "When the time arrives, the scheduled work re-enters the system as a synthetic user message"
+    },
+    {
+      "type": "assistant_text",
+      "content": "The weekly reminder fired from the cron schedule. I’ll start the report flow from the same main loop instead of creating a second execution system.",
+      "annotation": "Cron only decides when the work should begin; the real handling still happens in the normal agent loop"
+    },
+    {
+      "type": "system_event",
+      "content": ".claude/scheduled_tasks.json still contains c0ffee42 because the task is recurring and durable",
+      "annotation": "Persistence and trigger time belong to the cron layer; actual execution will still be delegated to later runtime work if needed"
+    }
+  ]
+}

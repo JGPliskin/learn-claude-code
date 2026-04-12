@@ -30,7 +30,7 @@ const l = (zh: string, en: string): LocalizedText => ({ zh, en });
 export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> = {
   s01: {
     summary: l(
-      "第一章先建立最小闭环：用户输入进入 messages[]，模型决定要不要调工具，结果再回写到同一条循环里。",
+      "第一章先把最小闭环搭起来：用户输入进入 messages[]，模型决定要不要调工具，结果再回写到同一条循环里。",
       "The first chapter establishes the smallest closed loop: user input enters messages[], the model decides whether to call a tool, and the result flows back into the same loop."
     ),
     slices: {
@@ -39,7 +39,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
       ],
       state: [
         { name: l("messages[]", "messages[]"), detail: l("所有用户、助手和工具结果都累积在这里。", "User, assistant, and tool result history accumulates here."), fresh: true },
-        { name: l("tool_result 回流", "tool_result write-back"), detail: l("真正让 agent 能行动的是工具结果会回到下一轮推理。", "The agent becomes real when tool results return into the next reasoning step."), fresh: true },
+        { name: l("tool_result 回流", "tool_result write-back"), detail: l("让 agent 真正动起来的关键，是工具结果会回到下一轮推理。", "The agent becomes real when tool results return into the next reasoning step."), fresh: true },
       ],
     },
     records: [
@@ -54,7 +54,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s02: {
     summary: l(
-      "这一章把“会调一个工具”升级成“能稳定路由很多工具”，主循环不变，工具层长出来。",
+      "这一章把“会调一个工具”升级成“能稳定路由很多工具”，主循环不变，工具层开始长出来。",
       "This chapter upgrades one tool call into a stable multi-tool routing layer while keeping the main loop unchanged."
     ),
     slices: {
@@ -137,13 +137,13 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s05: {
     summary: l(
-      "技能系统把知识获取拆成发现层和按需加载层，避免把所有说明一开始全塞进 prompt。",
+      "技能系统把知识获取拆成发现层和按需加载层，避免一开始就把所有说明全塞进 prompt。",
       "The skill system splits knowledge into a discovery layer and an on-demand loading layer so the prompt does not start bloated."
     ),
     slices: {
       control: [
         { name: l("Skill Discovery", "Skill Discovery"), detail: l("先用便宜方式知道有哪些技能可用。", "Learns which skills exist through a cheap discovery pass."), fresh: true },
-        { name: l("Skill Load", "Skill Load"), detail: l("真正需要时再把深说明注入。", "Loads deep instructions only when they are actually needed."), fresh: true },
+        { name: l("Skill Load", "Skill Load"), detail: l("真的需要时再把更深的说明注入进去。", "Loads deep instructions only when they are actually needed."), fresh: true },
       ],
       state: [
         { name: l("Skill Registry", "Skill Registry"), detail: l("保存技能名字、简介和路径。", "Stores skill names, summaries, and paths."), fresh: true },
@@ -189,7 +189,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s07: {
     summary: l(
-      "从这一章开始，执行前出现了真正的控制面闸门：模型意图必须先变成可判断的权限请求。",
+      "从这一章开始，执行前终于多了一道真正的控制面闸门：模型意图必须先变成可判断的权限请求。",
       "From this chapter onward, execution gets a real control-plane gate: model intent must become a permission request before it runs."
     ),
     slices: {
@@ -221,7 +221,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
     ),
     slices: {
       control: [
-        { name: l("Lifecycle Events", "Lifecycle Events"), detail: l("主循环在 pre_tool / post_tool / on_error 等边界发出事件。", "The loop emits events at boundaries like pre_tool, post_tool, and on_error."), fresh: true },
+        { name: l("Lifecycle Events", "Lifecycle Events"), detail: l("主循环在 PreToolUse / PostToolUse / SessionStart 等边界发出事件。", "The loop emits events at boundaries like PreToolUse, PostToolUse, and SessionStart."), fresh: true },
         { name: l("Hook Registry", "Hook Registry"), detail: l("多个 hook 共享同一事件契约。", "Multiple hooks share one event contract."), fresh: true },
       ],
       state: [
@@ -317,7 +317,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s12: {
     summary: l(
-      "任务系统第一次把会话步骤提升成 durable work graph，系统开始能跨轮次推进一组真正的工作节点。",
+      "任务系统第一次把会话里的步骤抬成 durable work graph，系统也终于能跨轮次推进一组真正的工作节点。",
       "The task system is where session steps become a durable work graph that can progress real work nodes across turns."
     ),
     slices: {
@@ -329,7 +329,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
         { name: l("Dependency Edges", "Dependency Edges"), detail: l("blockedBy / blocks 记录谁依赖谁。", "blockedBy / blocks record who depends on whom."), fresh: true },
       ],
       mainline: [
-        { name: l("任务与会话分层", "Tasks Layer Away From the Session"), detail: l("会话内的 todo 退到次要位置，durable task 进入主设计。", "Session-local todo becomes secondary while durable tasks enter the main architecture."), fresh: true },
+        { name: l("任务与会话分层", "Tasks Layer Away From the Session"), detail: l("会话内的 todo 退到辅助位置，durable task 开始进入主设计。", "Session-local todo becomes secondary while durable tasks enter the main architecture."), fresh: true },
       ],
     },
     records: [

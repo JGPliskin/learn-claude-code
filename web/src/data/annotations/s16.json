@@ -1,0 +1,47 @@
+{
+  "version": "s16",
+  "decisions": [
+    {
+      "id": "request-response-tracking",
+      "title": "Protocols Use Request IDs for Correlation",
+      "description": "Both shutdown and plan approval follow the same pattern: generate a unique request_id, send a request carrying that ID, receive a response referencing the same ID, and track the outcome. The request_id is the correlation key that makes the protocol reliable -- responses can be matched to requests even asynchronously.",
+      "alternatives": "Without request IDs, there's no way to match a response to its originating request. Sequential protocols (send then wait synchronously) work for simple cases but don't scale to multi-agent scenarios.",
+      "zh": {
+        "title": "协议使用 Request ID 进行关联",
+        "description": "关闭和计划审批都遵循同一模式：生成唯一 request_id，发送携带该 ID 的请求，再接收引用相同 ID 的响应并更新状态。request_id 就是协议可靠关联的关键。"
+      },
+      "ja": {
+        "title": "プロトコルは request_id で対応関係を保つ",
+        "description": "シャットダウンもプラン承認も同じ型を使います。まず固有の request_id を生成し、その ID を含む request を送り、同じ ID を参照する response を受け取って結果を追跡します。"
+      }
+    },
+    {
+      "id": "shutdown-handshake",
+      "title": "Graceful Shutdown Uses a Handshake, Not a Kill",
+      "description": "Killing a teammate's thread leaves files half-written and the roster stale. The shutdown protocol is a handshake: lead sends a shutdown_request, teammate responds with approve (finish current work and exit cleanly) or reject (keep working). This ensures clean teardown.",
+      "alternatives": "Thread.kill() is immediate but unsafe. The handshake ensures teammates finish current work before exiting.",
+      "zh": {
+        "title": "优雅关闭使用握手，而非强制终止",
+        "description": "强制终止队友线程会留下半写文件和过时名册。关闭协议是握手：lead 发出 shutdown_request，队友再用 shutdown_response 明确 approve 或 reject。只有 approval 落地后，成员状态才会转到 shutdown。"
+      },
+      "ja": {
+        "title": "グレースフルシャットダウンは強制終了ではなくハンドシェイクで行う",
+        "description": "teammate の thread を強制終了すると、ファイルが中途半端に書き込まれたり、名簿が古くなったりします。そこで lead は shutdown_request を送り、teammate は approve か reject を返します。approve が確定して初めて、現在の作業を収めて clean に終了できます。"
+      }
+    },
+    {
+      "id": "plan-approval",
+      "title": "Plan Approval Gates Risky Work Behind Review",
+      "description": "For high-risk changes, the teammate submits a plan (generating a request_id) and the lead reviews that same request record before approving or rejecting. This adds a durable review checkpoint instead of relying on vague chat acknowledgements.",
+      "alternatives": "Direct execution (no review) is faster but riskier. Plan approval adds a safety checkpoint for dangerous operations.",
+      "zh": {
+        "title": "计划批准在风险工作前设置审查关卡",
+        "description": "对于高风险更改，队友会先提交计划并生成 request_id，lead 再围绕同一条 request record 做批准或拒绝。这样审查流程有明确落点，而不是靠一段模糊聊天去猜是否已经放行。"
+      },
+      "ja": {
+        "title": "プラン承認は高リスク作業の前にレビューゲートを置く",
+        "description": "高リスクの変更では、teammate はまず plan を提出して request_id を発行し、実行前に lead の判断を待ちます。lead は同じ request record を見て approve か reject を返します。"
+      }
+    }
+  ]
+}

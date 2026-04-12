@@ -2,36 +2,105 @@
 
 `s00 > s01 > [ s02 ] > s03 > s04 > s05 > s06 > s07 > s08 > s09 > s10 > s11 > s12 > s13 > s14 > s15 > s16 > s17 > s18 > s19`
 
-> *"加一个工具, 只加一个 handler"* -- 循环不用动, 新工具注册进 dispatch map 就行。
->
-> **Harness 层**: 工具分发 -- 扩展模型能触达的边界。
+> *加一个工具，本质上就是多一条稳定路由；主循环本身不需要改。*
 
-## 问题
+## 这一章要解决什么问题
 
-只有 `bash` 时, 所有操作都走 shell。`cat` 截断不可预测, `sed` 遇到特殊字符就崩, 每次 bash 调用都是不受约束的安全面。专用工具 (`read_file`, `write_file`) 可以在工具层面做路径沙箱。
+到了 `s01`，agent 已经能跑起来了。
 
-关键洞察: 加工具不需要改循环。
+但它还只有一个 `bash` 工具，这会很快暴露出几个问题：
 
-## 解决方案
+- 所有文件操作都要绕到 shell
+- 引号、转义和特殊字符很容易让命令变脆
+- 读写路径没有明确边界
+- 新增工具时，容易把分发逻辑直接塞回主循环
 
+所以这一章要补的，不是“更多动作”，而是：
+
+**把工具能力从单个 `bash` 扩成一组专用工具，同时保持主循环不变。**
+
+## 先解释几个名词
+
+### 什么是 tool schema
+
+`tool schema` 是给模型看的输入说明。
+
+它告诉模型：
+
+- 这个工具叫什么
+- 接收什么参数
+- 参数是什么类型
+
+它不是执行函数本身。
+
+### 什么是 handler
+
+`handler` 就是代码里真正执行动作的函数。
+
+例如：
+
+- `run_bash()`
+- `run_read()`
+- `run_write()`
+- `run_edit()`
+
+### 什么是 dispatch map
+
+`dispatch map` 就是一张映射表：
+
+```python
+{
+    "bash": run_bash,
+    "read_file": run_read,
+    "write_file": run_write,
+    "edit_file": run_edit,
+}
 ```
-+--------+      +-------+      +------------------+
-|  User  | ---> |  LLM  | ---> | Tool Dispatch    |
-| prompt |      |       |      | {                |
-+--------+      +---+---+      |   bash: run_bash |
-                    ^           |   read: run_read |
-                    |           |   write: run_wr  |
-                    +-----------+   edit: run_edit |
-                    tool_result | }                |
-                                +------------------+
 
-The dispatch map is a dict: {tool_name: handler_function}.
-One lookup replaces any if/elif chain.
+它解决的是：
+
+> 模型给出一个工具名以后，代码应该把它交给谁去执行。
+
+### 什么是路径沙箱
+
+路径沙箱的意思是：
+
+> 工具虽然能读写文件，但只能在当前工作区里读写。
+
+这样模型就不能随手跳出仓库边界。
+
+## 最小心智模型
+
+这一章最重要的图不是“工具变多了”，而是：
+
+```text
+模型产生 tool_use
+   |
+   v
+dispatch map 按名字找 handler
+   |
+   v
+handler 执行真实动作
+   |
+   v
+tool_result 写回消息历史
+   |
+   v
+下一轮继续
 ```
 
-## 工作原理
+也就是说：
 
-1. 每个工具有一个处理函数。路径沙箱防止逃逸工作区。
+- `s01` 解决“循环怎样成立”
+- `s02` 解决“工具怎样稳定接进循环”
+
+主循环仍然是原来的主循环，变化的是工具入口从单个 `bash` 变成了统一分发面。
+
+## 关键数据结构
+
+### 1. `safe_path()`
+
+先守住文件边界：
 
 ```python
 def safe_path(p: str) -> Path:
@@ -39,7 +108,15 @@ def safe_path(p: str) -> Path:
     if not path.is_relative_to(WORKDIR):
         raise ValueError(f"Path escapes workspace: {p}")
     return path
+```
 
+这一层的意义不是“更优雅”，而是：
+
+**所有文件工具都先经过同一条工作区边界检查。**
+
+### 2. 专用 handler
+
+```python
 def run_read(path: str, limit: int = None) -> str:
     text = safe_path(path).read_text()
     lines = text.splitlines()
@@ -48,7 +125,13 @@ def run_read(path: str, limit: int = None) -> str:
     return "\n".join(lines)[:50000]
 ```
 
-2. dispatch map 将工具名映射到处理函数。
+这里最值得注意的是：
+
+- `read_file` 读取文件，不再依赖 shell
+- `limit` 允许只返回前几行
+- 最终输出仍然有上限，避免把上下文一下塞满
+
+### 3. `TOOL_HANDLERS`
 
 ```python
 TOOL_HANDLERS = {
@@ -60,7 +143,39 @@ TOOL_HANDLERS = {
 }
 ```
 
-3. 循环中按名称查找处理函数。循环体本身与 s01 完全一致。
+这一章最重要的结构就是它。
+
+因为它把“工具名”和“执行函数”之间的关系固定下来了。
+
+### 4. `normalize_messages()`
+
+到了 `s02`，教学版还补了一个很重要的边界：
+
+**系统内部保存的 `messages`，和真正发给 API 的消息，不一定是同一个版本。**
+
+发送前要做一次规范化，至少处理三件事：
+
+- 去掉 API 不认识的内部字段
+- 补齐缺失的 `tool_result`
+- 合并连续同角色消息，满足 API 协议要求
+
+这一层的价值是：
+
+> 内部状态可以为系统服务，但发给模型之前，必须先整理成 API 能接受的形状。
+
+## 最小实现
+
+### 第一步：给每个工具定义 schema 和 handler
+
+这一章新增的是：
+
+- `read_file`
+- `write_file`
+- `edit_file`
+
+再加上 `s01` 的 `bash`，就形成了一组最小但足够实用的工具面。
+
+### 第二步：在循环里按名字查 handler
 
 ```python
 for block in response.content:
@@ -75,16 +190,41 @@ for block in response.content:
         })
 ```
 
-加工具 = 加 handler + 加 schema。循环永远不变。
+关键点是：
 
-## 相对 s01 的变更
+- 主循环没有改形状
+- 工具分发变成了一次查表
+- 未知工具也有清楚的失败结果
 
-| 组件           | 之前 (s01)         | 之后 (s02)                     |
-|----------------|--------------------|--------------------------------|
-| Tools          | 1 (仅 bash)        | 4 (bash, read, write, edit)    |
-| Dispatch       | 硬编码 bash 调用   | `TOOL_HANDLERS` 字典           |
-| 路径安全       | 无                 | `safe_path()` 沙箱             |
-| Agent loop     | 不变               | 不变                           |
+### 第三步：发送给 API 之前先规范化消息
+
+```python
+response = client.messages.create(
+    model=MODEL,
+    system=system,
+    messages=normalize_messages(messages),
+    tools=TOOLS,
+    max_tokens=8000,
+)
+```
+
+这一步说明：
+
+**`messages` 是系统内部状态，API 看到的是整理后的副本。**
+
+## 相对 `s01` 到底多了什么
+
+| 组件 | `s01` | `s02` |
+|---|---|---|
+| 工具数量 | 只有 `bash` | `bash + read_file + write_file + edit_file` |
+| 工具分发 | 直接写死 `run_bash()` | 统一走 `TOOL_HANDLERS` |
+| 文件边界 | 没有统一路径约束 | 统一先过 `safe_path()` |
+| 消息发送 | 所见即所发 | 发送前先 `normalize_messages()` |
+| 主循环 | 最小闭环 | 不变 |
+
+这张表里最重要的一格是最后一行：
+
+**主循环不变。**
 
 ## 试一试
 
@@ -93,128 +233,64 @@ cd learn-claude-code
 python agents/s02_tool_use.py
 ```
 
-试试这些 prompt (英文 prompt 对 LLM 效果更好, 也可以用中文):
+试试这些 prompt：
 
 1. `Read the file requirements.txt`
 2. `Create a file called greet.py with a greet(name) function`
 3. `Edit greet.py to add a docstring to the function`
 4. `Read greet.py to verify the edit worked`
 
-## 如果你开始觉得“工具不只是 handler map”
+## 初学者最容易混的点
 
-到这里为止，教学主线先把工具讲成：
+### 1. 把 schema 和 handler 当成一回事
 
-- schema
-- handler
-- `tool_result`
+不是。
 
-这是对的，而且必须先这么学。
+- schema 是给模型看的
+- handler 是给代码执行的
 
-但如果你继续把系统做大，很快就会发现工具层还会继续长出：
+### 2. 以为“加工具”就等于“改主循环”
 
-- 权限环境
-- 当前消息和 app state
-- MCP client
-- 文件读取缓存
-- 通知与 query 跟踪
+这一章最重要的教学边界就是：
 
-也就是说，在一个结构更完整的系统里，工具层最后会更像一条“工具控制平面”，而不只是一张分发表。
+> 加工具，不该把主循环越改越乱。
 
-这层不要抢正文主线。  
-你先把这一章吃透，再继续看：
+### 3. 以为 `read_file` 只是 `cat` 的换皮
 
-- [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md)
+也不是。
 
-## 消息规范化
+专用工具的价值在于：
 
-教学版的 `messages` 列表直接发给 API, 所见即所发。但当系统变复杂后 (工具超时、用户取消、压缩替换), 内部消息列表会出现 API 不接受的格式问题。需要在发送前做一次规范化。
+- 输入更结构化
+- 边界更清楚
+- 行为更稳定
 
-### 为什么需要
+### 4. 忽略 API 边界
 
-API 协议有三条硬性约束:
-1. 每个 `tool_use` 块**必须**有匹配的 `tool_result` (通过 `tool_use_id` 关联)
-2. `user` / `assistant` 消息必须**严格交替** (不能连续两条同角色)
-3. 只接受协议定义的字段 (内部元数据会导致 400 错误)
+内部 `messages` 能存什么，和 API 真能收什么，不一定一样。
 
-### 实现
-
-```python
-def normalize_messages(messages: list) -> list:
-    """将内部消息列表规范化为 API 可接受的格式。"""
-    normalized = []
-
-    for msg in messages:
-        # Step 1: 剥离内部字段
-        clean = {"role": msg["role"]}
-        if isinstance(msg.get("content"), str):
-            clean["content"] = msg["content"]
-        elif isinstance(msg.get("content"), list):
-            clean["content"] = [
-                {k: v for k, v in block.items()
-                 if k not in ("_internal", "_source", "_timestamp")}
-                for block in msg["content"]
-            ]
-        normalized.append(clean)
-
-    # Step 2: tool_result 配对补齐
-    # 收集所有已有的 tool_result ID
-    existing_results = set()
-    for msg in normalized:
-        if isinstance(msg.get("content"), list):
-            for block in msg["content"]:
-                if block.get("type") == "tool_result":
-                    existing_results.add(block.get("tool_use_id"))
-
-    # 找出缺失配对的 tool_use, 插入占位 result
-    for msg in normalized:
-        if msg["role"] == "assistant" and isinstance(msg.get("content"), list):
-            for block in msg["content"]:
-                if (block.get("type") == "tool_use"
-                        and block.get("id") not in existing_results):
-                    # 在下一条 user 消息中补齐
-                    normalized.append({"role": "user", "content": [{
-                        "type": "tool_result",
-                        "tool_use_id": block["id"],
-                        "content": "(cancelled)",
-                    }]})
-
-    # Step 3: 合并连续同角色消息
-    merged = [normalized[0]] if normalized else []
-    for msg in normalized[1:]:
-        if msg["role"] == merged[-1]["role"]:
-            # 合并内容
-            prev = merged[-1]
-            prev_content = prev["content"] if isinstance(prev["content"], list) \
-                else [{"type": "text", "text": prev["content"]}]
-            curr_content = msg["content"] if isinstance(msg["content"], list) \
-                else [{"type": "text", "text": msg["content"]}]
-            prev["content"] = prev_content + curr_content
-        else:
-            merged.append(msg)
-
-    return merged
-```
-
-在 agent loop 中, 每次 API 调用前运行:
-
-```python
-response = client.messages.create(
-    model=MODEL, system=system,
-    messages=normalize_messages(messages),  # 规范化后再发送
-    tools=TOOLS, max_tokens=8000,
-)
-```
-
-**关键洞察**: `messages` 列表是系统的内部表示, API 看到的是规范化后的副本。两者不是同一个东西。
+所以发送前规范化不是附属细节，而是工具系统开始长大后的必要边界。
 
 ## 教学边界
 
-这一章最重要的，不是把完整工具运行时一次讲全，而是先讲清 3 个稳定点：
+这一章最重要的是先站住 4 件事：
 
-- tool schema 是给模型看的说明
-- handler map 是代码里的分发入口
-- `tool_result` 是结果回流到主循环的统一出口
+1. 工具要有 schema
+2. 工具要有 handler
+3. 工具分发要走 dispatch map
+4. 主循环不需要因为工具变多就重写
 
-只要这三点稳住，读者就已经能自己在不改主循环的前提下新增工具。
+权限、Hook、并发、MCP、任务系统当然都会继续影响工具层，但那是后面章节要补的内容。
 
-权限、hook、并发、流式执行、外部工具来源这些后续层次当然重要，但都应该建立在这层最小分发模型之后。
+如果读者已经能自己解释清楚：
+
+- `tool schema` 是什么
+- `handler` 是什么
+- `dispatch map` 为什么能让循环不变
+- `normalize_messages()` 为什么存在
+
+那这一章就达标了。
+
+## 一句话记住
+
+**工具层真正要扩展的，不是主循环，而是“从工具名到执行函数”的稳定分发面。**

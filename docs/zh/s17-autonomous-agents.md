@@ -32,7 +32,7 @@
 ## 建议联读
 
 - 如果你开始把 teammate、task、runtime slot 三层一起讲糊，先回 [`team-task-lane-model.md`](./team-task-lane-model.md)。
-- 如果你读到“auto-claim”时开始疑惑“活着的执行槽位”到底放在哪，继续看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
+- 如果你读到“auto-claim”时开始疑惑“活着的执行槽位”到底放在哪，再看 [`s13a-runtime-task-model.md`](./s13a-runtime-task-model.md)。
 - 如果你开始忘记“长期队友”和“一次性 subagent”最根本的区别，回看 [`entity-map.md`](./entity-map.md)。
 
 ## 先解释几个名词

@@ -1,0 +1,49 @@
+{
+  "version": "s17",
+  "title": "Autonomous Agents",
+  "description": "Teammates that claim work and manage their own lifecycle without constant lead direction",
+  "steps": [
+    {
+      "type": "system_event",
+      "content": "teammate 'worker_1' enters IDLE phase and starts polling inbox plus claimable tasks",
+      "annotation": "Autonomous teammates alternate between WORK and IDLE phases"
+    },
+    {
+      "type": "system_event",
+      "content": "worker_1 scans .tasks/ -> finds task_12.json { id: 12, subject: 'Fix login bug', status: 'pending', owner: '', blockedBy: [], claim_role: 'backend' }",
+      "annotation": "In IDLE, teammates look for tasks that are pending, unowned, unblocked, and allowed for their role"
+    },
+    {
+      "type": "tool_call",
+      "content": "claim_task(task_id: 12)",
+      "toolName": "claim_task",
+      "annotation": "The teammate can explicitly claim a task, while the idle loop also uses the same underlying claim path for auto-claim"
+    },
+    {
+      "type": "tool_result",
+      "content": "Claimed task #12 for worker_1 via manual",
+      "toolName": "claim_task",
+      "annotation": "Claiming writes ownership plus source information back to the task board"
+    },
+    {
+      "type": "system_event",
+      "content": "task_12.json -> { status: 'in_progress', owner: 'worker_1', claimed_at: 1710000000.0, claim_source: 'manual' }\n.tasks/claim_events.jsonl += {\"event\":\"task.claimed\",\"task_id\":12,\"owner\":\"worker_1\",\"source\":\"manual\"}",
+      "annotation": "The task record and claim event log together show both current ownership and how the claim happened"
+    },
+    {
+      "type": "system_event",
+      "content": "ensure_identity_context(messages, 'worker_1', 'backend', 'default') -> prepend <identity> + \"I am worker_1. Continuing.\"\n<auto-claimed>Task #12: Fix login bug</auto-claimed>",
+      "annotation": "Before resuming from idle, the harness can re-inject identity so the teammate still knows who it is and why it claimed this task"
+    },
+    {
+      "type": "assistant_text",
+      "content": "Claimed task 12. I’m worker_1, the backend teammate, and I’m starting the login bug fix now.",
+      "annotation": "Autonomy is rule-driven: the teammate found allowed work, restored identity, and resumed the normal loop"
+    },
+    {
+      "type": "system_event",
+      "content": "Later: idle poll runs for 60 seconds with no inbox messages and no claimable tasks -> status becomes 'shutdown'",
+      "annotation": "If nothing arrives during the idle window, the teammate shuts itself down internally instead of polling forever"
+    }
+  ]
+}

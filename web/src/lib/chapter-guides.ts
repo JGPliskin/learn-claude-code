@@ -11,8 +11,8 @@ export interface ChapterGuide {
 export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGuide>> = {
   s01: {
     zh: {
-      focus: "先盯住 `messages`、`tool_use` 和 `tool_result` 如何闭环回流。",
-      confusion: "不要把“模型会思考”和“系统能行动”混成一回事，真正让它能行动的是 loop。",
+      focus: "先看清 `messages`、`tool_use` 和 `tool_result` 是怎么闭环回流的。",
+      confusion: "别把“模型会思考”和“系统能行动”混成一件事，真正让它动起来的是 loop。",
       goal: "手写一个最小但真实可运行的 agent loop。",
     },
     en: {
@@ -28,9 +28,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s02: {
     zh: {
-      focus: "先盯住 `ToolSpec`、`dispatch map` 和 `tool_result` 的对应关系。",
-      confusion: "工具 schema 不是执行函数本身；一个是给模型看的说明，一个是代码里的处理器。",
-      goal: "在不改主循环的前提下，自己加一个新工具。",
+      focus: "先看 `ToolSpec`、dispatch map 和 `tool_result` 之间是怎么对上的。",
+      confusion: "工具 schema 不是执行函数本身。一个是给模型看的说明，一个是代码里的 handler，不要混。",
+      goal: "在不改主循环的前提下，自己接进一个新工具。",
     },
     en: {
       focus: "Focus on the relationship between `ToolSpec`, the dispatch map, and `tool_result`.",
@@ -45,9 +45,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s03: {
     zh: {
-      focus: "先盯住 `TodoItem` / `PlanState` 这类最小计划状态。",
+      focus: "先看 `TodoItem` / `PlanState` 这类最小计划状态是怎么工作的。",
       confusion: "todo 只是当前会话里的步骤提醒，不是后面那种持久化任务图。",
-      goal: "让 agent 能把一个大目标拆成可跟踪的小步骤。",
+      goal: "让 agent 能把大目标拆成能跟踪的小步骤。",
     },
     en: {
       focus: "Focus on the smallest planning state, such as `TodoItem` and `PlanState`.",
@@ -62,8 +62,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s04: {
     zh: {
-      focus: "先盯住父 `messages` 和子 `messages` 如何隔离。",
-      confusion: "subagent 的关键不是“又开一次模型调用”，而是“给子任务一个干净上下文”。",
+      focus: "先看父 `messages` 和子 `messages` 是怎么隔开的。",
+      confusion: "subagent 的关键不在于“又多调了一次模型”，而在于“给子任务一份干净上下文”。",
       goal: "做出一个一次性委派、返回摘要的子 agent。",
     },
     en: {
@@ -79,9 +79,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s05: {
     zh: {
-      focus: "先盯住技能的“发现层”和“加载层”是怎么分开的。",
-      confusion: "skill 不是一开始全部塞进 prompt 的大说明书，而是按需加载的知识块。",
-      goal: "做出一个低成本发现、高成本按需读取的技能系统。",
+      focus: "先看技能的“发现层”和“加载层”是怎么拆开的。",
+      confusion: "skill 不是一上来全塞进 prompt 的大说明书，而是按需加载的知识块。",
+      goal: "做出一个低成本发现、按需深读的技能系统。",
     },
     en: {
       focus: "Focus on how skill discovery and skill loading are kept separate.",
@@ -96,9 +96,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s06: {
     zh: {
-      focus: "先盯住 `persisted output`、`micro compact`、`summary compact` 这三层。",
-      confusion: "压缩不是为了删历史，而是把细节移出活跃上下文，同时保住主线。",
-      goal: "做出一个能长期工作、不被上下文撑爆的最小压缩系统。",
+      focus: "先看 `persisted output`、`micro compact`、`summary compact` 这三层。",
+      confusion: "压缩不是为了删历史，而是把细节移出活跃上下文，同时把主线保住。",
+      goal: "做出一个能长期工作、不会被上下文撑爆的最小压缩系统。",
     },
     en: {
       focus: "Focus on the three layers: persisted output, micro compact, and summary compact.",
@@ -113,8 +113,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s07: {
     zh: {
-      focus: "先盯住 `PermissionRule`、`PermissionDecision` 和整条 allow / ask / deny 管道。",
-      confusion: "权限系统不是单个 if 判断，而是一条在执行前拦截意图的决策链。",
+      focus: "先看 `PermissionRule`、`PermissionDecision` 和整条 allow / ask / deny 管道。",
+      confusion: "权限系统不是一个 if 判断，而是一条在执行前拦住意图的决策链。",
       goal: "让危险动作先经过清晰的权限决策，再决定是否执行。",
     },
     en: {
@@ -130,9 +130,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s08: {
     zh: {
-      focus: "先盯住 `HookEvent`、`HookResult` 和固定触发时机。",
-      confusion: "hook 不是把逻辑塞回主循环，而是让主循环在固定时机对外发出插口。",
-      goal: "不重写主循环，也能在关键时机扩展行为。",
+      focus: "先看 `HookEvent`、`HookResult` 和固定的触发时机。",
+      confusion: "hook 不是把逻辑塞回主循环，而是让主循环在固定时机对外留出插口。",
+      goal: "不重写主循环，也能在关键时机把行为扩出去。",
     },
     en: {
       focus: "Focus on `HookEvent`, `HookResult`, and the fixed trigger points.",
@@ -147,9 +147,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s09: {
     zh: {
-      focus: "先盯住 `MemoryEntry` 到底保存哪类信息、为什么不是所有上下文都进 memory。",
-      confusion: "memory 不是万能笔记本，它只保存跨会话仍然有价值、又不容易重新推导的信息。",
-      goal: "做出一个小而准的长期记忆层，而不是把上下文原样倾倒进去。",
+      focus: "先看 `MemoryEntry` 到底该存哪类信息，为什么不是所有上下文都该进 memory。",
+      confusion: "memory 不是万能笔记本，它只该存跨会话仍然有价值、又不容易重新推出来的信息。",
+      goal: "做出一个小而准的长期记忆层，而不是把上下文原样倒进去。",
     },
     en: {
       focus: "Focus on what belongs in `MemoryEntry`, and why not all context should become memory.",
@@ -164,8 +164,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s10: {
     zh: {
-      focus: "先盯住 `PromptParts` 和输入组装顺序，而不是只盯一段大 prompt 字符串。",
-      confusion: "模型真正看到的是一条输入管道，不是单个神秘 system prompt 大文本。",
+      focus: "先看 `PromptParts` 和输入的组装顺序，而不是盯着一整段大 prompt 字符串。",
+      confusion: "模型真正看到的是一条输入管道，不是什么神秘的 system prompt 大文本。",
       goal: "把系统规则、工具说明、动态上下文拆成可管理的输入片段。",
     },
     en: {
@@ -181,9 +181,9 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s11: {
     zh: {
-      focus: "先盯住 `RecoveryState` 和 `TransitionReason`，搞清“为什么继续”。",
-      confusion: "错误恢复不只是 try/except，而是系统知道自己该重试、压缩后重来，还是结束。",
-      goal: "让 agent 在可恢复错误后还能有条理地继续前进。",
+      focus: "先看 `RecoveryState` 和 `TransitionReason`，搞清系统“为什么继续”。",
+      confusion: "错误恢复不只是 try/except，而是系统得知道自己现在该重试、压缩后重来，还是直接终止。",
+      goal: "让 agent 在可恢复错误之后还能有条理地继续往前走。",
     },
     en: {
       focus: "Focus on `RecoveryState` and `TransitionReason`, especially why the system is continuing.",
@@ -198,8 +198,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s12: {
     zh: {
-      focus: "先盯住 `TaskRecord`、`blockedBy`、`blocks` 这几项关系字段。",
-      confusion: "task 不再是会话里的步骤提醒，而是一张持久化工作图上的节点。",
+      focus: "先盯 `TaskRecord`、`blockedBy`、`blocks` 这几个字段，看任务是怎么从清单变成图的。",
+      confusion: "task 到这里已经不是会话里的步骤提醒了，而是持久化工作图上的节点。",
       goal: "做出一个会解锁后续任务的最小任务系统。",
     },
     en: {
@@ -215,8 +215,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s13: {
     zh: {
-      focus: "先盯住 `RuntimeTaskState` 和 `Notification` 的分工。",
-      confusion: "后台任务不是任务板节点，而是当前正在跑的一条执行槽位。",
+      focus: "先看 `RuntimeTaskState` 和 `Notification` 是怎么分工的。",
+      confusion: "后台任务不是任务板上的节点，而是一条当前正在跑的执行槽位。",
       goal: "让慢命令后台运行，并在下一轮把结果带回模型。",
     },
     en: {
@@ -232,8 +232,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s14: {
     zh: {
-      focus: "先盯住 `ScheduleRecord`、触发条件和实际执行任务之间的关系。",
-      confusion: "cron 不是任务本身，它只是“何时启动一份工作”的规则。",
+      focus: "先看 `ScheduleRecord`、触发条件和实际执行任务之间的关系。",
+      confusion: "cron 不是任务本身，它只是规定“什么时候启动一份工作”的规则。",
       goal: "让系统在未来某个时间自动触发工作，而不是只能等当前用户发话。",
     },
     en: {
@@ -249,8 +249,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s15: {
     zh: {
-      focus: "先盯住 `TeamMember`、`MessageEnvelope` 和独立 inbox。",
-      confusion: "teammate 不是换了名字的 subagent，关键区别在“是否长期存在、能反复接活”。",
+      focus: "先看 `TeamMember`、`MessageEnvelope` 和独立 inbox。",
+      confusion: "teammate 不是换个名字的 subagent，关键差别在于它会不会长期存在、能不能反复接活。",
       goal: "做出一个长期存在、能通过邮箱协作的多 agent 团队雏形。",
     },
     en: {
@@ -266,8 +266,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s16: {
     zh: {
-      focus: "先盯住 `ProtocolEnvelope`、`request_id` 和 `RequestRecord`。",
-      confusion: "协议消息不是普通聊天消息，它必须能被系统追踪和更新状态。",
+      focus: "先看 `ProtocolEnvelope`、`request_id` 和 `RequestRecord`。",
+      confusion: "协议消息不是普通聊天消息，它必须能被系统追踪，也能被系统更新状态。",
       goal: "让团队协作从自由聊天升级成可批准、可拒绝、可跟踪的流程。",
     },
     en: {
@@ -283,8 +283,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s17: {
     zh: {
-      focus: "先盯住 idle 恢复顺序、角色化 claim policy、claim event 和身份重注入这四件事。",
-      confusion: "自治的关键不是“它会不会自己想”，而是系统有没有定义清楚：空闲时先看谁、能认领什么、恢复时补回哪些上下文。",
+      focus: "先看 idle 恢复顺序、角色化 claim policy、claim event 和身份重注入这四件事。",
+      confusion: "自治的关键不是“它会不会自己想”，而是系统有没有规定清楚：空闲时先看什么、能认领什么、恢复时要补回哪些上下文。",
       goal: "让长期队友在不靠持续点名的情况下，也能按规则自己接住下一份工作。",
     },
     en: {
@@ -300,7 +300,7 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s18: {
     zh: {
-      focus: "先盯住 `worktree_state`、`last_worktree`、`closeout`，再看 `worktree_enter` 和统一 closeout。",
+      focus: "先看 `worktree_state`、`last_worktree`、`closeout`，再看 `worktree_enter` 和统一 closeout。",
       confusion: "worktree 不是任务目标，也不是后台任务；它只是任务的独立执行车道，而且车道状态和任务状态不是一回事。",
       goal: "让多个执行者并行改代码时，任务目标、执行目录和收尾动作都能被显式记录。",
     },
@@ -317,8 +317,8 @@ export const CHAPTER_GUIDES: Record<VersionId, Record<SupportedLocale, ChapterGu
   },
   s19: {
     zh: {
-      focus: "先盯住外部能力如何重新接回统一 router，而不是先掉进 transport 或认证细节。",
-      confusion: "MCP 不只是外部工具目录，但主线入口仍然应该先从 tools-first 去理解。",
+      focus: "先看外部能力是怎么重新接回统一 router 的，而不是立刻掉进 transport 或认证细节。",
+      confusion: "MCP 不只是外部工具目录，但主线入口还是应该先从 tools-first 去理解。",
       goal: "把外部能力接进主系统，同时保持权限、路由和结果回流的一致性。",
     },
     en: {
