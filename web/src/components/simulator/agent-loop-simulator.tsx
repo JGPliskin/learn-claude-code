@@ -474,7 +474,7 @@ function buildGenericScenario(version: string, locale: string): Scenario {
           {
             type: "assistant_text",
             content: "我已经拿到设计规范。下一步会按统一结果格式，把这些约束映射到当前按钮组件实现里。",
-            annotation: "MCP 不是外挂世界，而是被接回同一条 agent 控制平面。",
+            annotation: "MCP 不是外挂世界，而是被接回同一条 agent 控制层。",
           },
         ],
       },

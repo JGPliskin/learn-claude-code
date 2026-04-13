@@ -47,7 +47,7 @@ const SLICE_STYLE: Record<
       "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300",
     surface:
       "from-emerald-500/12 via-emerald-500/5 to-transparent dark:from-emerald-500/10 dark:via-transparent",
-    title: { zh: "控制面", en: "Control Plane", ja: "制御面" },
+    title: { zh: "主控逻辑", en: "Control Plane", ja: "制御面" },
     note: {
       zh: "决定怎么运行、何时放行、何时转向。",
       en: "Decides how execution is controlled, gated, and redirected.",

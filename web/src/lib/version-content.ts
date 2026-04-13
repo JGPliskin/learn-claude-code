@@ -18,7 +18,7 @@ const VERSION_CONTENT: Record<LearningLocale, Record<VersionId, VersionContent>>
     s02: {
       subtitle: "把意图路由成动作",
       coreAddition: "工具规格 + 分发映射",
-      keyInsight: "主循环本身不用越写越复杂；工具能力可以通过一层清楚的路由面逐步扩展。",
+      keyInsight: "主循环本身不用越写越复杂；工具能力可以通过一层清楚的路由层逐步扩展。",
     },
     s03: {
       subtitle: "会话级计划",
@@ -103,7 +103,7 @@ const VERSION_CONTENT: Record<LearningLocale, Record<VersionId, VersionContent>>
     s19: {
       subtitle: "MCP 与插件系统",
       coreAddition: "作用域服务器 + 能力路由",
-      keyInsight: "外部能力不该悬在系统控制面之外，它们应该和原生工具一起回到同一个控制面里。",
+      keyInsight: "外部能力不该悬在系统主控逻辑之外，它们应该和原生工具一起回到同一个主控逻辑里。",
     },
   },
   en: {

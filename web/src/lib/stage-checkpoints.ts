@@ -37,12 +37,12 @@ export const STAGE_CHECKPOINTS: readonly StageCheckpoint[] = [
     entryVersion: "s07",
     endVersion: "s11",
     title: {
-      zh: "到这里先把控制面补稳，再进入任务系统",
+      zh: "到这里先把主控逻辑补稳，再进入任务系统",
       en: "Stabilize the control plane before moving to the task runtime",
       ja: "ここで制御面を安定させてからタスク実行層へ入る",
     },
     body: {
-      zh: "读完 `s07-s11` 后，最好先自己补出一条完整的控制面：执行前权限闸门、固定生命周期 Hook、跨会话记忆、输入装配和恢复续行分支。",
+      zh: "读完 `s07-s11` 后，最好先自己补出一条完整的主控逻辑：执行前权限闸门、固定生命周期 Hook、跨会话记忆、输入装配和恢复续行分支。",
       en: "Your agent now has real safety. Rebuild it with a permission gate before every tool call, lifecycle hooks for extension, cross-session memory, a prompt assembly pipeline, and structured recovery branches.",
       ja: "`s07-s11` の後は、自分の制御面を一度まとめて作り直すべきです。実行前の permission gate、固定ライフサイクル hook、cross-session memory、入力組み立て、recovery 分岐を 1 本に戻します。",
     },
@@ -87,7 +87,7 @@ export const STAGE_CHECKPOINTS: readonly StageCheckpoint[] = [
       ja: "`s15-s19` の後で最も確認すべきなのは、teammate・protocol request・task・worktree lane・external capability の 5 層を本当に分けて保てるかどうかです。",
     },
     rebuild: {
-      zh: "一个拥有长期队友、共享协议、自治认领、隔离执行车道，并把原生工具和外部能力接回同一控制面的平台雏形。",
+      zh: "一个拥有长期队友、共享协议、自治认领、隔离执行车道，并把原生工具和外部能力接回同一主控逻辑的平台雏形。",
       en: "An agent platform with persistent teammates, shared protocols, autonomous claiming, isolated execution lanes, and one control plane for native and external capabilities.",
       ja: "永続 teammate、共有 protocol、自律 claim、分離 execution lane、そして native/external capability を 1 つの control plane へ戻したプラットフォームの骨格。",
     },

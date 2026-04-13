@@ -325,7 +325,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
         { name: l("Unlock Rules", "Unlock Rules"), detail: l("完成一个任务后检查哪些后继节点可以开始。", "Checks which downstream nodes can start once one task completes."), fresh: true },
       ],
       state: [
-        { name: l("Task Board", "Task Board"), detail: l("所有工作节点的持久记录面。", "The durable record surface for all work nodes."), fresh: true },
+        { name: l("Task Board", "Task Board"), detail: l("所有工作节点的持久记录层。", "The durable record surface for all work nodes."), fresh: true },
         { name: l("Dependency Edges", "Dependency Edges"), detail: l("blockedBy / blocks 记录谁依赖谁。", "blockedBy / blocks record who depends on whom."), fresh: true },
       ],
       mainline: [

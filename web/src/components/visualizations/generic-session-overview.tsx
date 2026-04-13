@@ -54,7 +54,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
           "不要直接拿原始 tool call 执行。先抽出动作类型、目标路径、风险级别，变成权限层能判断的统一结构。",
       },
       {
-        title: "策略是独立控制面",
+        title: "策略是独立主控逻辑",
         body:
           "允许名单、只读模式、危险命令拦截、需要确认的模式，都应该在权限层统一判断，而不是散在每个工具里。",
       },
@@ -149,7 +149,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
           "工作目录、可用工具、记忆、待办、错误恢复提示等都应该有明确的拼接顺序，避免提示词结构漂移。",
       },
       {
-        title: "输入其实是控制平面",
+        title: "输入其实是控制层",
         body:
           "Prompt pipeline 决定了模型在每一轮能看到什么、看见的顺序是什么，这本质上就是控制系统行为。",
       },
@@ -389,7 +389,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
           "分配 worktree、进入目录、执行任务、closeout 保留或删除，这几步都应该显式存在，而不是做完命令就算结束。",
       },
       {
-        title: "事件流帮助观察执行面",
+        title: "事件流帮助观察执行层",
         body:
           "create、enter、closeout 这些 worktree event 让主系统能看到执行车道发生了什么，而不是只看到最后结果。",
       },
@@ -404,7 +404,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
       "你应该能把 task record 和 worktree lifecycle 连接起来，并讲清 keep / remove 何时发生。",
   },
   s19: {
-    eyebrow: "把外部能力挂回同一控制面",
+    eyebrow: "把外部能力挂回同一主控逻辑",
     summary:
       "MCP 与 Plugin 章节的重点不是罗列外部生态，而是说明：外部能力进入系统后，如何像本地工具一样被发现、路由、授权、调用和回写。",
     sections: [
@@ -416,7 +416,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
       {
         title: "路由前仍要过策略层",
         body:
-          "外部能力不是例外。发现、选择、权限控制、错误恢复这些控制面流程都应该保持一致。",
+          "外部能力不是例外。发现、选择、权限控制、错误恢复这些主控逻辑流程都应该保持一致。",
       },
       {
         title: "结果回到同一消息总线",
@@ -428,7 +428,7 @@ const ZH_COPY: Record<string, OverviewCopy> = {
     flow: ["发现能力", "选择路由", "远程调用", "标准化回写"],
     cautionLabel: "最容易讲错",
     caution:
-      "不要把 MCP 讲成一个孤立外挂。教学上真正要强调的是“它如何接回原本的 agent 控制平面”。",
+      "不要把 MCP 讲成一个孤立外挂。教学上真正要强调的是“它如何接回原本的 agent 控制层”。",
     outcomeLabel: "学完应掌握",
     outcome:
       "你应该能解释本地工具、插件和 MCP server 为何可以共享同一套 capability routing 模型。",

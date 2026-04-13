@@ -29,12 +29,12 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
     slug: "s00a-query-control-plane",
     kind: "mechanism",
     title: {
-      zh: "查询控制平面",
+      zh: "查询控制层",
       en: "Query Control Plane",
       ja: "クエリ制御プレーン",
     },
     summary: {
-      zh: "把一次请求是怎么穿过控制平面讲完整，适合在权限、Prompt、MCP 这些章节前后补看。",
+      zh: "把一次请求是怎么穿过控制层讲完整，适合在权限、Prompt、MCP 这些章节前后补看。",
       en: "Why the simple loop needs a coordination layer as the system grows. Best read after Stage 1.",
       ja: "1つの要求が control plane をどう通るかを通しで補う資料です。",
     },
@@ -113,12 +113,12 @@ export const BRIDGE_DOCS: Record<string, BridgeDocDescriptor> = {
     slug: "s02a-tool-control-plane",
     kind: "mechanism",
     title: {
-      zh: "工具控制平面",
+      zh: "工具控制层",
       en: "Tool Control Plane",
       ja: "ツール制御プレーン",
     },
     summary: {
-      zh: "专门补工具调用是怎么接入统一执行面的，适合和权限、Hook、MCP 这些章节一起看。",
+      zh: "专门补工具调用是怎么接入统一执行层的，适合和权限、Hook、MCP 这些章节一起看。",
       en: "Why tools become a coordination layer, not just a lookup table. Best read after s02.",
       ja: "ツール呼び出しが共通の実行面に入る流れを補う資料です。",
     },

@@ -233,7 +233,7 @@ const GENERIC_ANNOTATIONS: Record<string, AnnotationFile> = {
         zh: {
           title: "系统提示词应被实现成装配流水线",
           description:
-            "角色策略、工作区状态、工具目录、memory、任务焦点都应该作为显式片段按顺序装配。这样模型输入才可审计，控制平面也才讲得清楚。",
+            "角色策略、工作区状态、工具目录、memory、任务焦点都应该作为显式片段按顺序装配。这样模型输入才可审计，控制层也才讲得清楚。",
           alternatives:
             "一整段大字符串在代码里看起来更省事，但没人能说清每部分从哪来、顺序为什么这样。Prompt pipeline 才符合真实系统结构。",
         },

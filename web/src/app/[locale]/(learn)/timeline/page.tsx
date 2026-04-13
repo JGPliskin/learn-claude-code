@@ -90,7 +90,7 @@ const GUIDE_TEXT = {
   links: [
     {
       slug: "s00a-query-control-plane",
-      title: { zh: "查询控制平面", en: "Query Control Plane", ja: "クエリ制御プレーン" },
+      title: { zh: "查询控制层", en: "Query Control Plane", ja: "クエリ制御プレーン" },
     },
     {
       slug: "s02b-tool-execution-runtime",

@@ -31,7 +31,7 @@ const SECTION_TEXT = {
 
 const TOOL_RUNTIME_VERSION_ANGLE: Partial<Record<VersionId, LocaleText>> = {
   s02: {
-    zh: "这一章第一次把 model 的 tool intent 接进统一执行面，所以重点不是“多了几个工具”，而是“调用如何进入稳定 runtime”。",
+    zh: "这一章第一次把 model 的 tool intent 接进统一执行层，所以重点不是“多了几个工具”，而是“调用如何进入稳定 runtime”。",
     en: "This is the first chapter where model tool intent enters one execution plane. The point is not just more tools, but a stable runtime entry path.",
     ja: "この章では model の tool intent が初めて 1 つの execution plane に入ります。増えた tool よりも、安定した runtime 入口を作ることが主題です。",
   },
@@ -46,7 +46,7 @@ const TOOL_RUNTIME_VERSION_ANGLE: Partial<Record<VersionId, LocaleText>> = {
     ja: "バックグラウンド実行が入ると、結果は同じ turn に即時回写されるとは限りません。だから実行スロットと回写順序を分けて見る必要があります。",
   },
   s19: {
-    zh: "到了 MCP 与 Plugin，这一层的重点是：本地工具、插件和外部 server 虽然来源不同，但最终都要回到同一执行面。",
+    zh: "到了 MCP 与 Plugin，这一层的重点是：本地工具、插件和外部 server 虽然来源不同，但最终都要回到同一执行层。",
     en: "With MCP and plugins, the key is that native tools, plugins, and external servers may come from different places but still return to one execution plane.",
     ja: "MCP と plugin の段階では、native tool・plugin・外部 server が出自は違っても最終的には同じ execution plane へ戻ることが重要です。",
   },

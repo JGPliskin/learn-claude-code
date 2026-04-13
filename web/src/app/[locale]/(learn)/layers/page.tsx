@@ -200,7 +200,7 @@ export default function LayersPage() {
         ja: "強化段階補助資料",
       }),
       title: pickText(locale, {
-        zh: "读 `s07-s11` 时，先把控制面、输入装配和续行原因这几层拆开",
+        zh: "读 `s07-s11` 时，先把主控逻辑、输入装配和续行原因这几层拆开",
         en: "Before reading `s07-s11`, separate the control plane, input assembly, and continuation reasons",
         ja: "`s07-s11` を読む前に、制御面・入力組み立て・継続理由を分けておく",
       }),
