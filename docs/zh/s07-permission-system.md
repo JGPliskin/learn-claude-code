@@ -22,7 +22,7 @@
 
 - 如果你开始把“模型提议动作”和“系统真的执行动作”混成一件事，先回 [`s00a-query-control-plane.md`](./s00a-query-control-plane.md)，重新确认 query 是怎么进入控制面的。
 - 如果你还没彻底稳住“工具请求为什么不能直接落到 handler”，建议把 [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md) 放在手边一起读。
-- 如果你在 `PermissionRule / PermissionDecision / tool_result` 这几层对象上开始打结，先回 [`data-structures.md`](./data-structures.md)，把状态边界重新拆开。
+- 如果你在 `PermissionRule / PermissionDecision / tool_result` 这几层对象上开始混淆，先回 [`data-structures.md`](./data-structures.md)，把状态边界重新拆开。
 
 ## 先解释几个名词
 

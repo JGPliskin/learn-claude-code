@@ -327,7 +327,7 @@ def before_model_call(messages: list):
 
 ### 4. 把 `s12` 的工作目标和本章的运行任务混为一谈
 
-这会让后面多 agent 和调度章节全部打结。
+这会让后面多 agent 和调度章节的边界一起混淆。
 
 ## 教学边界
 

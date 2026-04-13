@@ -18,7 +18,7 @@
 1. 队友要不要优雅关机
 2. 某个高风险计划要不要先审批
 
-这两件事看起来不同，但结构其实一样：
+这两件事看起来不同，但底层结构相同：
 
 ```text
 一方发请求
@@ -33,7 +33,7 @@
 ## 建议联读
 
 - 如果你开始把普通消息和协议请求混掉，先回 [`glossary.md`](./glossary.md) 和 [`entity-map.md`](./entity-map.md)。
-- 如果你准备继续读 `s17` 和 `s18`，建议先看 [`team-task-lane-model.md`](./team-task-lane-model.md)，这样后面自治认领和 worktree 车道不会一下子混在一起。
+- 如果你准备继续读 `s17` 和 `s18`，建议先看 [`team-task-lane-model.md`](./team-task-lane-model.md)，这样后面自治认领和 worktree 车道不容易混淆。
 - 如果你想重新确认协议请求最终怎样回流到主系统，可以配合看 [`s00b-one-request-lifecycle.md`](./s00b-one-request-lifecycle.md)。
 
 ## 先把几个词讲明白
@@ -55,14 +55,14 @@
 
 ### 什么是请求-响应模式
 
-这个词听起来像高级概念，其实很简单：
+这个词听起来像高级概念，可以先按最小方式理解：
 
 ```text
 请求方：我发起一件事
 响应方：我明确回答同意还是不同意
 ```
 
-本章做的，就是把这种模式从“口头表达”升级成“结构化数据”。
+本章做的，就是把这种模式从“自然语言协商”升级成“结构化数据”。
 
 ## 最小心智模型
 
@@ -209,7 +209,7 @@ def handle_shutdown_response(request_id: str, approve: bool):
 
 ### 协议 2：计划审批
 
-这其实还是同一个请求-响应模板。
+这仍然是同一个请求-响应模板。
 
 比如某个队友想做高风险改动，可以先提计划：
 
@@ -254,7 +254,7 @@ def review_plan(request_id: str, approve: bool, feedback: str = ""):
 
 这一点一定要讲透。
 
-邮箱里虽然都叫“消息”，但 `s16` 以后其实已经分成两类：
+邮箱里虽然都叫“消息”，但 `s16` 以后实际上已经分成两类：
 
 ### 1. 普通消息
 
@@ -315,7 +315,7 @@ def review_plan(request_id: str, approve: bool, feedback: str = ""):
 
 ## MessageEnvelope、ProtocolEnvelope、RequestRecord、TaskRecord 的边界
 
-这 4 个对象很容易一起打结。最稳的记法是：
+这 4 个对象很容易混淆。可以按下面的方式区分：
 
 | 对象 | 它回答什么问题 | 典型字段 |
 |---|---|---|
@@ -324,7 +324,7 @@ def review_plan(request_id: str, approve: bool, feedback: str = ""):
 | `RequestRecord` | 这件协作流程现在走到哪一步 | `kind` / `status` / `from` / `to` |
 | `TaskRecord` | 真正的工作项是什么、谁在做、还卡着谁 | `subject` / `status` / `blockedBy` / `owner` |
 
-一定要牢牢记住：
+这里要明确区分：
 
 - 协议请求不是任务本身
 - 请求状态表也不是任务板
@@ -371,7 +371,7 @@ def review_plan(request_id: str, approve: bool, feedback: str = ""):
 
 ### 3. 没有请求状态表
 
-如果系统不记录 `pending` / `approved` / `rejected`，协议其实就没有真正落地。
+如果系统不记录 `pending` / `approved` / `rejected`，协议就没有真正落地。
 
 ### 4. 把协议消息和普通消息混成一种结构
 

@@ -228,7 +228,7 @@ for tool in original_batch_order:
         context = modifier(context)
 ```
 
-这一步是整篇里最容易被低估，但其实最接近真实系统开始长出执行运行时的点之一。
+这一步是整篇里最容易被低估，但也最接近真实系统开始长出执行运行时的节点之一。
 
 ## 一张真正应该建立的图
 
@@ -302,7 +302,7 @@ handlers[tool_name](tool_input)
 
 ### 4. 认为 progress message 是“可有可无的 UI 装饰”
 
-它其实会影响：
+它会影响：
 
 - 上层何时知道工具还活着
 - 长工具调用期间用户是否困惑

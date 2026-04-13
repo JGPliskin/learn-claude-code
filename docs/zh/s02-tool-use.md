@@ -125,7 +125,7 @@ def run_read(path: str, limit: int = None) -> str:
     return "\n".join(lines)[:50000]
 ```
 
-这里最值得注意的是：
+这里先看三点：
 
 - `read_file` 读取文件，不再依赖 shell
 - `limit` 允许只返回前几行

@@ -405,7 +405,7 @@ worktree_closeout(
 - task
 - worktree
 
-但它们回答的其实不是同一个问题：
+但它们回答的不是同一个问题：
 
 - task：做什么
 - worktree：在哪做

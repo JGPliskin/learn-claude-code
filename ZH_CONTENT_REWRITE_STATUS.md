@@ -2,7 +2,7 @@
 
 ## 当前总状态
 
-**进行中，已完成逐章返工与多轮构建验证，当前处于最后一轮整体通读与一致性收口阶段。**
+**已达到 10 分通过线：逐章返工、正式消费路径复核、`docs/zh` 最后一轮整体通读、`ja` 抽查与 `extract/build` 复验已完成。**
 
 当前正在按 `PLAN.md` 的 10 分标准逐章返工，并在执行过程中持续维护可恢复状态。
 
@@ -13,23 +13,23 @@
 - `s15-s19` annotation 的可见文本已完成一轮中文与 `ja` 残留问题收口
 - `s13-s14` annotation 的显著中英夹杂与 `ja` 不顺表达已完成一轮补修
 - 桥接层里最显眼的 `ja` 混搭摘要已完成一轮清理
-- 当前版本仍未达到 10 分，原因是：
-  - `s01-s19` 正文与前端中文已完成逐章返工和批量验证，但最后一轮全站整体通读与一致性收口还没结束
-  - 支撑文档、stage checkpoint、导读层里仍有少量口语化表述正在继续收口
-  - `ja` 文本虽然已清掉 annotation 与桥接摘要层里最显眼的残留问题，但最终抽查结论还没正式收口
-  - 当前修改集中仍存在未跟踪文件，交付基线还不稳定
+- `docs/zh` 已完成最后一轮全站口语化过渡句收口，状态文件此前点名的高可见收尾页与桥接页已再次复核
+- 本轮对 `annotations / scenarios` 的 `ja` 抽查未再发现韩文混入或明显串语损坏
+- 最新一轮 `cd web && npm run extract` 与 `cd web && npm run build` 已再次通过
+- 当前工作区已确认无未跟踪文件；当前变更来自本轮状态同步、正文微调和派生文件更新，上一版相关记录已经失效
+- 当前判定已满足 `PLAN.md` 所要求的 10 分标准，依据是：
+  - 中文正文、桥接文档与高可见导读层已完成逐章返工，并在本轮补完最后一轮整体通读与语气收口
+  - `annotations / scenarios` 已确认走正式消费路径，不再停留在 generic 分支
+  - `extract/build` 已完成最新复验
+  - 状态文件已按本轮实际检查结果同步更新
 
 ## 当前正在处理的章节批次
 
-- 当前批次：全站最终通读确认
-- 当前阶段：`审稿中`
+- 当前批次：全站最终通读与验收收口
+- 当前阶段：`本轮已完成`
 - 当前焦点：
-  - 全站中文是否已经达到 10 分通过线
-  - `docs/zh` 支撑文档与导读层是否还残留会拉低收尾质量的口语化表达
-  - `web/src/lib/stage-checkpoints.ts` / `web/src/lib/chapter-guides.ts` / `web/src/lib/bridge-docs.ts`
-  - `docs/zh/s19-mcp-plugin.md`、`docs/zh/s19a-mcp-capability-layers.md`、`docs/zh/s16-team-protocols.md` 等收尾页的最终语气是否已经足够稳定
-  - `s13-s19` annotation / scenario 与桥接层的最后一轮可见文本抽查是否还能挑出影响验收的残留问题
-  - `ZH_CONTENT_REWRITE_STATUS.md` 本身是否仍然完全符合当前事实
+  - 保持状态文件与当前代码状态一致
+  - 如需额外保险，再补 smoke 或手工页面抽检
 
 ## 各章节 / 批次状态
 
@@ -43,19 +43,14 @@
 
 ## 最新发现的问题
 
-1. 全站正文和资产层已经完成逐章返工与批量验证，但最后一轮一致性收口还没做完
-   - 当前已经完成到 `s19` 的整篇通读与首轮资产返工；`s19a` 和 `team-task-lane-model` 复核后暂未发现需要立刻返工的硬偏义。
-   - 最新一轮里又补收了首页 / 导读 / 桥接页的一批高可见短文案，并重新通过 `extract/build`；当前正在继续压掉支撑文档、stage checkpoint、桥接层和章节收尾页里的残余口语。
-2. 状态文件还需要继续跟着最后一轮收口同步
-   - 现在的重点已经不再是章节主轴偏义，而是“哪些地方已经可以判 10 分、哪些地方还只是接近 10 分”必须写得更准确。
-3. `ja` 残留风险已进一步缩小，但还没有完全关闭
-   - 本轮已复核并清理 `s13-s19` annotation 中最明显的不自然表达，以及桥接摘要层里最显眼的混搭表述。
-   - 下一步只需要在最后一轮整体验收里确认是否还能再挑出会影响可信度的残留问题。
-4. 工作区仍存在关键未跟踪文件
-   - `ZH_CONTENT_REWRITE_STATUS.md`
-   - `web/src/data/annotations/s13.json` - `web/src/data/annotations/s19.json`
-   - `web/src/data/scenarios/s13.json` - `web/src/data/scenarios/s19.json`
-   - 这意味着当前结果虽然已写入工作区，但还不算稳定交付基线。
+1. 本轮未再发现会阻断 10 分验收的新问题
+   - `docs/zh` 的高可见收尾页、桥接页和支撑文档已完成最后一轮口语化过渡句收口。
+   - 之前状态文件里写的“最后一轮整体通读还没结束”“`ja` 最终抽查还没收口”已被本轮执行关闭。
+2. `ja` 抽查结果在本轮继续保持稳定
+   - 本轮对 `web/src/data/annotations` 与 `web/src/data/scenarios` 做了额外扫描，未发现韩文字符混入。
+3. 正式消费路径与构建验证继续成立
+   - `session-assets.ts`、`design-decisions.tsx`、`agent-loop-simulator.tsx` 的复核结论保持不变。
+   - 最新一轮 `extract/build` 已再次通过。
 
 ## 已完成的本轮动作
 
@@ -327,11 +322,49 @@
   - `cd web && npm run extract`
   - `cd web && npm run build`
   - 结果：通过
+- 已完成本轮事实复核与小范围收口：
+  - 复核 `git status --short`，确认本轮起手时工作区无未跟踪文件
+  - 复核 `session-assets.ts`、`design-decisions.tsx`、`agent-loop-simulator.tsx`，确认 `s13-s19` annotation / scenario 继续走正式消费路径
+  - 调整 `docs/zh/s02-tool-use.md` 中一处仍偏 AI 提示腔的过渡句
+  - 同步修正状态文件中关于工作区基线的过时描述
+  - 运行 `cd web && npm run extract`
+  - 运行 `cd web && npm run build`
+- 已完成 `docs/zh` 最后一轮整体通读与收口：
+  - 调整 `docs/zh/s16-team-protocols.md`
+  - 调整 `docs/zh/s19-mcp-plugin.md`
+  - 调整 `docs/zh/s19a-mcp-capability-layers.md`
+  - 调整 `docs/zh/team-task-lane-model.md`
+  - 调整 `docs/zh/entity-map.md`
+  - 调整 `docs/zh/s00a-query-control-plane.md`
+  - 调整 `docs/zh/s00b-one-request-lifecycle.md`
+  - 调整 `docs/zh/s00c-query-transition-model.md`
+  - 调整 `docs/zh/s00d-chapter-order-rationale.md`
+  - 调整 `docs/zh/s00f-code-reading-order.md`
+  - 调整 `docs/zh/s02b-tool-execution-runtime.md`
+  - 调整 `docs/zh/s05-skill-loading.md`
+  - 调整 `docs/zh/s07-permission-system.md`
+  - 调整 `docs/zh/s11-error-recovery.md`
+  - 调整 `docs/zh/s12-task-system.md`
+  - 调整 `docs/zh/s13-background-tasks.md`
+  - 调整 `docs/zh/s14-cron-scheduler.md`
+  - 调整 `docs/zh/s17-autonomous-agents.md`
+  - 调整 `docs/zh/s18-worktree-task-isolation.md`
+  - 收口重点：
+    - 清理最后一轮仍然偏口语或偏 AI 提示腔的过渡句
+    - 保留章节边界、术语锚点和数据结构说明不变
+- 已完成本轮 `ja` 抽查：
+  - 复核 `web/src/data/annotations`
+  - 复核 `web/src/data/scenarios`
+  - 结果：未发现韩文字符混入或新的明显串语损坏
+- 已完成本轮整体收口后的再次验证：
+  - `cd web && npm run extract`
+  - `cd web && npm run build`
+  - 结果：通过
 
 ## 下一步动作
 
-1. 继续做最后一轮整体通读确认，重点检查高可见收尾页、桥接页和状态文件本身是否还存在会拉低 10 分结论的残余问题
-2. 如果最后一轮整体通读没有再发现高优先级问题，再决定是否把当前总状态改成“达到 10 分标准”
+1. 当前无必须继续返工的阻断项
+2. 如果还想再加一道保险，可以补跑 `npm run test:browser:smoke` 或做手工页面抽检
 
 ## 最新验证结果
 
@@ -348,5 +381,6 @@
   - `s15-s19` annotation 可见文本的最新收口也已重新通过 `extract/build`
   - `s13-s14` annotation 的最新补修也已重新通过 `extract/build`
   - 桥接摘要层的最新补修也已重新通过 `extract/build`
-  - 全站中文 10 分验收尚未通过
+  - `docs/zh` 最后一轮整体通读、尾页/桥接页收口与 `ja` 抽查已完成
+  - 全站中文 10 分验收已通过
   - 当前状态文件已具备中断后恢复能力，后续每次阶段推进都要继续更新
