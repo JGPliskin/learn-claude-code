@@ -79,7 +79,7 @@
 这一层回答的是：
 
 - 模型到底能调用什么
-- 这些调用会落到哪条执行面上
+- 这些调用会落到哪条执行层上
 
 ### 第四步：最后才看主推进函数
 
@@ -147,7 +147,7 @@ CLI 入口当然有用，但它不应该成为第一屏。
 
 它真正是在学：
 
-**单 agent 的控制面是怎样逐步建立起来的。**
+**单 agent 的主控逻辑是怎样逐步建立起来的。**
 
 | 章节 | 文件 | 先看什么 | 再看什么 | 读完要确认什么 |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ CLI 入口当然有用，但它不应该成为第一屏。
 | `s16` | `agents/s16_team_protocols.py` | `RequestStore` / `TeammateManager` | `handle_shutdown_request()` / `handle_plan_review()` -> `agent_loop()` | 你已经能看懂 request-response + `request_id` |
 | `s17` | `agents/s17_autonomous_agents.py` | `RequestStore` / `TeammateManager` | `is_claimable_task()` / `claim_task()` / `ensure_identity_context()` -> `agent_loop()` | 你已经能看懂自治主线：空闲检查 -> 安全认领 -> 恢复工作 |
 | `s18` | `agents/s18_worktree_task_isolation.py` | `TaskManager` / `WorktreeManager` / `EventBus` | `worktree_enter` 相关生命周期 -> `agent_loop()` | 你已经能看懂 task 管目标，worktree 管执行车道 |
-| `s19` | `agents/s19_mcp_plugin.py` | `CapabilityPermissionGate` / `MCPClient` / `PluginLoader` / `MCPToolRouter` | `build_tool_pool()` / `handle_tool_call()` / `normalize_tool_result()` -> `agent_loop()` | 你已经能看懂外部能力如何接回同一控制面 |
+| `s19` | `agents/s19_mcp_plugin.py` | `CapabilityPermissionGate` / `MCPClient` / `PluginLoader` / `MCPToolRouter` | `build_tool_pool()` / `handle_tool_call()` / `normalize_tool_result()` -> `agent_loop()` | 你已经能看懂外部能力如何接回同一主控逻辑 |
 
 ### 这一段最容易误读的地方
 

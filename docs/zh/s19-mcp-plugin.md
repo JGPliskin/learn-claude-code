@@ -53,8 +53,8 @@
 ## 建议联读
 
 - 如果你只把 MCP 理解成“远程 tools”，先看 [`s19a-mcp-capability-layers.md`](./s19a-mcp-capability-layers.md)，把 tools、resources、prompts、plugin 中介层一起放回平台边界里。
-- 如果你想确认外部能力为什么仍然要回到同一条执行面，回看 [`s02b-tool-execution-runtime.md`](./s02b-tool-execution-runtime.md)。
-- 如果你开始把“query 控制平面”和“外部能力路由”完全分开理解，建议配合看 [`s00a-query-control-plane.md`](./s00a-query-control-plane.md)。
+- 如果你想确认外部能力为什么仍然要回到同一条执行层，回看 [`s02b-tool-execution-runtime.md`](./s02b-tool-execution-runtime.md)。
+- 如果你开始把“query 控制层”和“外部能力路由”完全分开理解，建议配合看 [`s00a-query-control-plane.md`](./s00a-query-control-plane.md)。
 
 ## 最小心智模型
 
@@ -242,7 +242,7 @@ tool_result 回到同一个主循环
 
 这段流程里最关键的不是“外部”两个字，而是：
 
-**进入方式不同，但进入后必须回到同一条控制面和执行面。**
+**进入方式不同，但进入后必须回到同一条主控逻辑和执行层。**
 
 ## Plugin、MCP Server、MCP Tool 不要混成一层
 
@@ -342,7 +342,7 @@ clients = {
 
 只要这一层已经成立，读者就已经真正理解了：
 
-**MCP / plugin 不是游离在系统外的附加层，而是接回同一控制面的外部能力入口。**
+**MCP / plugin 不是游离在系统外的附加层，而是接回同一主控逻辑的外部能力入口。**
 
 transport、认证、resources、prompts、插件生命周期这些更大范围的内容，应该放到平台桥接资料里继续展开。
 

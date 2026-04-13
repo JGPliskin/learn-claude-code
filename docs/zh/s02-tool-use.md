@@ -173,7 +173,7 @@ TOOL_HANDLERS = {
 - `write_file`
 - `edit_file`
 
-再加上 `s01` 的 `bash`，就形成了一组最小但足够实用的工具面。
+再加上 `s01` 的 `bash`，就形成了一组最小但足够实用的工具集。
 
 ### 第二步：在循环里按名字查 handler
 

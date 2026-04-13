@@ -276,7 +276,7 @@ handlers[tool_name](tool_input)
 ## 它和前后章节怎么接
 
 - `s02` 先教你工具为什么能被调用
-- [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md) 讲工具为什么会长成统一控制面
+- [`s02a-tool-control-plane.md`](./s02a-tool-control-plane.md) 讲工具为什么会长成统一主控逻辑
 - 这篇继续讲，工具真的开始运行以后，系统如何调度它们
 - `s07`、`s13`、`s19` 往后都还会继续用到这层心智
 

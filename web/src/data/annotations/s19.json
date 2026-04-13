@@ -50,7 +50,7 @@
       "alternatives": "Letting external tools skip shared permission checks feels convenient, but it opens a side door around the control plane and makes the system harder to reason about safely.",
       "zh": {
         "title": "外部能力也必须经过同一条权限闸门",
-        "description": "MCP 工具不会绕开原生控制面。执行前，harness 会先把原生工具和 MCP 工具统一规范成 capability intent，走同一套 permission check，然后才决定分发给本地 handler 还是外部 server。"
+        "description": "MCP 工具不会绕开原生主控逻辑。执行前，harness 会先把原生工具和 MCP 工具统一规范成 capability intent，走同一套 permission check，然后才决定分发给本地 handler 还是外部 server。"
       },
       "ja": {
         "title": "外部 capability も同じ permission gate を通す",

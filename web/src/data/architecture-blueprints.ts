@@ -189,7 +189,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s07: {
     summary: l(
-      "从这一章开始，执行前终于多了一道真正的控制面闸门：模型意图必须先变成可判断的权限请求。",
+      "从这一章开始，执行前终于多了一道真正的主控逻辑闸门：模型意图必须先变成可判断的权限请求。",
       "From this chapter onward, execution gets a real control-plane gate: model intent must become a permission request before it runs."
     ),
     slices: {
@@ -505,7 +505,7 @@ export const ARCHITECTURE_BLUEPRINTS: Record<VersionId, ArchitectureBlueprint> =
   },
   s19: {
     summary: l(
-      "最后一章把本地工具、插件和 MCP server 重新统一到同一 capability bus 下，外部能力终于回到原有控制面里。",
+      "最后一章把本地工具、插件和 MCP server 重新统一到同一 capability bus 下，外部能力终于回到原有主控逻辑里。",
       "The final chapter reunifies native tools, plugins, and MCP servers on one capability bus so external capability returns to the same control plane."
     ),
     slices: {
