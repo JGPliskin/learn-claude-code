@@ -201,7 +201,7 @@ payload = {
 
 它会让读者明白：
 
-**system prompt、messages、tools 是并列输入面，而不是互相替代。**
+**system prompt、messages、tools 是并列的输入流，而不是互相替代。**
 
 ## 一张更完整但仍然容易理解的图
 
